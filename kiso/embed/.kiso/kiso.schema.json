@@ -72,5 +72,5 @@
       "name",
       "entry_point"
     ],
-    "additionalProperties": false
+    "additionalProperties": true
 }

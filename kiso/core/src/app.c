@@ -17,6 +17,8 @@
 
 #include "kiso/version.h"
 
+#include "kiso/yaml_conf_parser.h"
+
 static int g_argc = 0;
 static char **g_argv = nullptr;
 
@@ -295,15 +297,50 @@ int RunAppFolder(const char *path, lua_State **out, const int argc, char *argv[]
     g_argc = argc;
     g_argv = argv;
 
-    // "/src/main.lua" = 13 bytes
-    const size_t path_allocate_size = strlen(path) + 13 + 1;
+    const size_t temp_str_size = strlen(path) + 11; // "/kiso.yaml\0" = 11 bytes
+    char *temp_str = malloc(temp_str_size);
+    if (temp_str == nullptr) {
+        fprintf(stderr, "error: Failed to allocate memory for path\n");
+        return 1;
+    }
+    snprintf(temp_str, temp_str_size, "%s/kiso.yaml", path);
+    FILE *project_conf_file = fopen(temp_str, "r");
+    if (project_conf_file == nullptr) {
+        fprintf(stderr, "error: Failed to open project configuration file\n");
+        free(temp_str);
+        return 1;
+    }
+    free(temp_str);
+    KisoConfig project_conf = { 0 };
+    if (!parse_yaml_config(project_conf_file, &project_conf)) {
+        fprintf(stderr, "error: Failed to parse kiso.yaml\n");
+        fclose(project_conf_file);
+        return 1;
+    }
+    fclose(project_conf_file);
+
+    // "/src/" = 5 bytes
+    // + 16
+    // + ".lua\0" = 5 bytes
+    const size_t path_len = strlen(path);
+    const size_t path_allocate_size = path_len + 5 + 16 + 5;
     char *file_to_run = malloc(path_allocate_size);
     if (file_to_run == nullptr) {
         log_error("Failed to allocate memory for file path");
+        FreeConfig(&project_conf);
+        return 1;
+    }
+    if (path_allocate_size <= path_len + 5 + 16 + 5) {
+        log_error("Insufficient memory for file path");
+        free(file_to_run);
+        FreeConfig(&project_conf);
         return 1;
     }
     strncpy(file_to_run, path, path_allocate_size);
-    strncat(file_to_run, "/src/main.lua", path_allocate_size);
+    strncat(file_to_run, "/src/", path_allocate_size - path_len);
+    strncat(file_to_run, project_conf.entry_point, path_allocate_size - path_len - 5);
+    strncat(file_to_run, ".lua", path_allocate_size - path_len - 5 - strlen(project_conf.entry_point));
+    FreeConfig(&project_conf);
 
     lua_State *state = nullptr;
     state = luaL_newstate();

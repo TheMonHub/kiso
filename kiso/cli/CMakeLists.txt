@@ -1,3 +1,6 @@
+pkg_check_modules(LibYAML REQUIRED IMPORTED_TARGET yaml-0.1)
+pkg_check_modules(ShaderC REQUIRED IMPORTED_TARGET shaderc)
+
 add_executable(KisoCli
         src/main.c
         src/verify.c
@@ -15,8 +18,10 @@ install(TARGETS KisoCli
 )
 
 target_link_libraries(KisoCli
+        PkgConfig::LibYAML
         KisoCore
         args
+        PkgConfig::ShaderC
 )
 
 target_include_directories(KisoCli PRIVATE

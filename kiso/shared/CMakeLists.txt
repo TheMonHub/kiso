@@ -15,6 +15,8 @@ add_library(KisoShared STATIC
         include/kiso/math.h
         src/time.c
         include/kiso/time.h
+        include/kiso/kaf.h
+        include/kiso/yaml_conf_parser.h
 )
 
 target_include_directories(KisoShared PUBLIC
@@ -64,6 +66,28 @@ if (GIT_BRANCH)
 else ()
     message(WARNING "Could not Get git branch")
 endif ()
+
+string(REGEX REPLACE "^2.1." "" LuaJIT_TIMESTAMP "${LuaJIT_VERSION}")
+string(SUBSTRING "${LuaJIT_VERSION}" 0 3 LuaJIT_VERSION)
+
+if (NOT LuaJIT_VERSION STREQUAL "2.1")
+    message(FATAL_ERROR "Unsupported LuaJIT version")
+endif ()
+
+string(LENGTH "${LuaJIT_TIMESTAMP}" LuaJIT_TIMESTAMP_LEN)
+if (LuaJIT_TIMESTAMP_LEN GREATER 10)
+    message(FATAL_ERROR "LuaJIT timestamp is too long")
+endif ()
+
+message(STATUS "LuaJIT version: ${LuaJIT_VERSION}")
+message(STATUS "LuaJIT timestamp: ${LuaJIT_TIMESTAMP}")
+
+target_compile_definitions(KisoShared PUBLIC
+        LUAJIT_VERSION="${LuaJIT_VERSION}"
+)
+target_compile_definitions(KisoShared PUBLIC
+        LUAJIT_TIMESTAMP="${LuaJIT_TIMESTAMP}"
+)
 
 file(GLOB_RECURSE EMBED_FILES
         "../embed/*"

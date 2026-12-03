@@ -83,7 +83,7 @@ static bool CreateFileFprintf(const char *path, const char *format, const char* 
         return false;
     }
 
-    bool success = fprintf(file, format, string) == 0;
+    bool success = fprintf(file, format, string) >= 0;
 
     if (fclose(file) == EOF) {
         success = false;
@@ -130,45 +130,34 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
     printf("New project: %s\n", arg);
 
     if (!CreateDirectory(arg, is_dry_run, is_verbose)) {
-        perror("Error creating directory");
         return 1;
     }
 
-    char temp[128];
+    // TODO: Dynamic Allocation please
+    char temp[1024];
 
     snprintf(temp, sizeof(temp), "%s/.kiso", arg);
     if (!CreateDirectory(temp, is_dry_run, is_verbose)) {
-        perror("Error creating directory");
         return 1;
     }
 
     snprintf(temp, sizeof(temp), "%s/src", arg);
     if (!CreateDirectory(temp, is_dry_run, is_verbose)) {
-        perror("Error creating directory");
         return 1;
     }
 
     snprintf(temp, sizeof(temp), "%s/shaders", arg);
     if (!CreateDirectory(temp, is_dry_run, is_verbose)) {
-        perror("Error creating directory");
         return 1;
     }
 
     snprintf(temp, sizeof(temp), "%s/output", arg);
     if (!CreateDirectory(temp, is_dry_run, is_verbose)) {
-        perror("Error creating directory");
         return 1;
     }
 
     snprintf(temp, sizeof(temp), "%s/assets", arg);
     if (!CreateDirectory(temp, is_dry_run, is_verbose)) {
-        perror("Error creating directory");
-        return 1;
-    }
-
-    snprintf(temp, sizeof(temp), "%s/hooks", arg);
-    if (!CreateDirectory(temp, is_dry_run, is_verbose)) {
-        perror("Error creating directory");
         return 1;
     }
 
@@ -177,7 +166,6 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
 #embed ".kiso/kiso.d.lua"
     };
     if (!CreateFile(temp, kiso_lua_def_dat, sizeof(kiso_lua_def_dat), is_dry_run, is_verbose)) {
-        perror("Error creating file");
         return 1;
     }
 
@@ -186,7 +174,6 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
 #embed ".luarc.json"
     };
     if (!CreateFile(temp, luarc_json_dat, sizeof(luarc_json_dat), is_dry_run, is_verbose)) {
-        perror("Error creating file");
         return 1;
     }
 
@@ -195,7 +182,6 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
 #embed "example_main.lua"
     };
     if (!CreateFile(temp, main_dat, sizeof(main_dat), is_dry_run, is_verbose)) {
-        perror("Error creating file");
         return 1;
     }
 
@@ -204,7 +190,6 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
 #embed ".kiso/kiso.schema.json"
     };
     if (!CreateFile(temp, kiso_schema_json_dat, sizeof(kiso_schema_json_dat), is_dry_run, is_verbose)) {
-        perror("Error creating file");
         return 1;
     }
 
@@ -214,13 +199,6 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
         , '\0'
     };
     if (!CreateFileFprintf(temp, kiso_yaml_dat, arg, is_dry_run, is_verbose)) {
-        perror("Error creating file");
-        return 1;
-    }
-
-    snprintf(temp, sizeof(temp), "%s/hooks/prepack.lua", arg);
-    if (!CreateFile(temp, nullptr, 0, is_dry_run, is_verbose)) {
-        perror("Error creating file");
         return 1;
     }
 

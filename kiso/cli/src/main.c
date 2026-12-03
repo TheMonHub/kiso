@@ -19,6 +19,7 @@ static int VersionCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
     printf("version number: %u\n", kProjectVersionNumber);
     printf("commit: " PROJECT_GIT_COMMIT_HASH_LONG "\n");
     printf("branch: " PROJECT_GIT_BRANCH "\n");
+    printf("luaJIT version: %s\n", LUAJIT_VERSION "." LUAJIT_TIMESTAMP);
     return 0;
 }
 
@@ -83,7 +84,7 @@ int main(const int argc, char *argv[]) {
         return 1;
     }
 
-    ap_set_helptext(run_cmd_parser, "usage: kiso run <path>\n"
+    ap_set_helptext(run_cmd_parser, "usage: kiso run <path> [<args>]\n"
                                     "\n"
                                     "Description:\n"
                                     "   Run a KISO project from the given path.\n"
@@ -91,9 +92,10 @@ int main(const int argc, char *argv[]) {
                                     "\n"
                                     "Arguments:\n"
                                     "   path           Path to the project or .kiso file\n"
+                                    "   args           Arguments to pass through to the program\n"
                                     "\n"
                                     "Options:\n"
-                                    "   none           Every option and flags after path are passed through the program");
+                                    "   none");
     ap_set_cmd_callback(run_cmd_parser, RunCmdCallback);
 
     ArgParser *pack_cmd_parser = ap_new_cmd(parser, "pack");

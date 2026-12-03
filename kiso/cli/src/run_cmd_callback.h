@@ -11,7 +11,6 @@
 #include "kiso/app.h"
 
 // TODO: Implement .kiso file loading
-// TODO: Implement reading yaml and load the entry point
 static int RunCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
     const int args_i = ap_count_args(cmd_parser);
     char **args = ap_get_args(cmd_parser);

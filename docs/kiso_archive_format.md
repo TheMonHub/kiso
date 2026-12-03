@@ -7,17 +7,17 @@ system provided that the system has KISO runtime support.
 
 KAF uses the tar format to archive the data. The file must not be
 compressed in a way that prevents the KISO runtime from extracting it
-directly.
+directly. File permission must be discarded.
 
-The file must contain a directory named `code` which contains the lua
-bytecode of the application. The bytecode file should have the original
-filename of the Lua source file usable by the written Lua code
-and must have the `.luac` extension.
+The file must contain a directory named `code` which contains the Lua
+code of the application. The file should have the original filename
+and path relative to the project of the Lua source file usable by
+the written Lua code and must have the `.lua` extension.
 
 The file must contain a directory named `data` which contains the
 data files of the application. The data file should have the original
-filename of the data file usable by the written Lua code and
-must have the original extension.
+filename and path relative to the project of the data file usable by
+the written Lua code and must have the original extension.
 
 The file must contain a directory named `extern` which contains the
 modules and libraries that the application depends on. The files must
@@ -42,8 +42,11 @@ typedef struct KisoIndent {
 
 typedef struct KisoManifest {
     KisoIndent indent;
-    char kiso_commit_hash[40 + 1]; // Must match the runtime
+    char luajit_timestamp[10 + 1]; // Must match the runtime in the
+                                   // future where the written Lua
+                                   // code was compiled into bytecode
+                                   // somewhere in version 1.1.
     char entry_point[16 + 1]; // File name of the entry point with no
-                              //extension relative to the `code` directory
+                          //extension relative to the `code` directory
 } KisoManifest;
 ```
