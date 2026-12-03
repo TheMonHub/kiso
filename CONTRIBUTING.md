@@ -79,9 +79,6 @@ fixing the problem than disabling the check.
 Code Quality
 ------------
 
-> [!IMPORTANT]
-> We don't accept any vibecoded or low-effort PRs.
-
 The code should be easy to read, understand, and change. Prefer
 having the code readable instead of having a document to explain.
 Formatters are not required; only the linter, clang-tidy is needed in
