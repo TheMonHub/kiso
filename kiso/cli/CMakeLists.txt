@@ -1,5 +1,4 @@
-pkg_check_modules(LibYAML REQUIRED IMPORTED_TARGET yaml-0.1)
-pkg_check_modules(ShaderC REQUIRED IMPORTED_TARGET shaderc)
+pkg_check_modules_static(ShaderC REQUIRED IMPORTED_TARGET shaderc_combined)
 
 add_executable(KisoCli
         src/main.c
@@ -15,11 +14,10 @@ install(TARGETS KisoCli
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
-target_link_libraries(KisoCli
-        PkgConfig::LibYAML
+target_link_libraries(KisoCli PRIVATE
         KisoCore
         args
-        PkgConfig::ShaderC
+        PkgConfig::ShaderC_STATIC
 )
 
 target_include_directories(KisoCli PRIVATE

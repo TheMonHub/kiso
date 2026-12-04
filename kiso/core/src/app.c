@@ -7,7 +7,11 @@
 #include <string.h>
 #include <limits.h>
 #include <signal.h>
+#if defined(_WIN32)
+#include <tinycthread.h>
+#else
 #include <threads.h>
+#endif
 
 #include "logger.h"
 
@@ -87,7 +91,7 @@ static int LuaKisoGetLimitCallbacksRate(lua_State *state) {
 }
 
 static int LuaKisoExit(lua_State *state) {
-    const long exit_code = luaL_checkinteger(state, 1);
+    const long long exit_code = luaL_checkinteger(state, 1);
 
     if (exit_code < INT_MIN || exit_code > INT_MAX) {
         return luaL_error(state, "Exit code must not be outside the range of %d to %d",
@@ -139,7 +143,7 @@ static int LuaKisoExit(lua_State *state) {
 }
 
 static int LuaKisoAbort(lua_State *state) {
-    const long exit_code = luaL_checkinteger(state, 1);
+    const long long exit_code = luaL_checkinteger(state, 1);
     if (!(exit_code >= INT_MIN && exit_code <= INT_MAX)) {
         luaL_error(state, "Exit code must not be outside the range of %d to %d", INT_MIN, INT_MAX);
     }
@@ -149,7 +153,7 @@ static int LuaKisoAbort(lua_State *state) {
 }
 
 static int LuaKisoKill(lua_State *state) {
-    const long exit_code = luaL_checkinteger(state, 1);
+    const long long exit_code = luaL_checkinteger(state, 1);
     if (!(exit_code >= INT_MIN && exit_code <= INT_MAX)) {
         luaL_error(state, "Exit code must not be outside the range of %d to %d", INT_MIN, INT_MAX);
     }
@@ -383,7 +387,7 @@ int RunAppFolder(const char *path, lua_State **out, const int argc, char *argv[]
     }
     snprintf(extern_path, extern_path_len, "%s/extern", path);
 
-    char *abs_extern_path = realpath(path, NULL);
+    char *abs_extern_path = GetAbsolutePath(path);
 
     lua_pushstring(state, abs_extern_path);
     lua_setfield(state, -2, "externPath");

@@ -3,7 +3,7 @@
 
 #include <stdio.h>
 
-#include "args.h"
+#include <args.h>
 #include "kiso/version.h"
 #include "new_cmd_callback.h"
 #include "run_cmd_callback.h"
@@ -89,6 +89,8 @@ int main(const int argc, char *argv[]) {
                                     "Description:\n"
                                     "   Run a KISO project from the given path.\n"
                                     "   Whether it's .kiso file or a project folder.\n"
+                                    "   Any arguments passed after the path will be\n"
+                                    "   passed through to the program.\n"
                                     "\n"
                                     "Arguments:\n"
                                     "   path           Path to the project or .kiso file\n"

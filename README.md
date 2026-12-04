@@ -23,13 +23,16 @@ To build KISO, you will need the following installed in your system:
 - Git
 - CMake (4.4+)
 - GCC (C23)
-- LuaJIT-pkgconf (2.1)
+- LuaJIT (2.1)
 - LibArchive
-- PkgConf
-- yaml-0.1-pkgconf
-- shaderc-pkgconf
+- PkgConfig
+- yaml-0.1
+- shaderc
 
-Please ensure that those with pkgconf suffix are accessible through pkg-config.
+Please ensure that the library dependencies are accessible through
+pkg-config. And all the dependencies are static.
+You may have to build the dependencies from source or use a
+development version of a package.
 
 You can then directly run the build commands through CMake.
 

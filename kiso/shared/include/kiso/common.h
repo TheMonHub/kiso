@@ -16,7 +16,7 @@
 constexpr int kMaxFramesInFlight = 2;
 
 
-static int strcasecmp(const char *s1, const char *s2) {
+static int kiso_strcasecmp(const char *s1, const char *s2) {
     while (*s1 && *s2) {
         const int diff = tolower((unsigned char)*s1) - tolower((unsigned char)*s2);
         if (diff != 0) {

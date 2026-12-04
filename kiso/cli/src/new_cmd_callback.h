@@ -3,21 +3,34 @@
 
 #ifndef NEW_CMD_CALLBACK_H
 #define NEW_CMD_CALLBACK_H
+
 #include <stdio.h>
 
-#include "args.h"
-#include "../../shared/include/kiso/verify.h"
+#include <args.h>
+#include "kiso/verify.h"
 
-
-#ifdef _WIN32
+#if defined(_WIN32)
 #include <direct.h>
+#include <windows.h>
+
 #define CREATE_DIR(path) _mkdir(path)
+
+static bool DirectoryExists(const char *path) {
+    const DWORD attrs = GetFileAttributesA(path);
+    return attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_DIRECTORY) != 0;
+}
 #else
 #include <sys/stat.h>
 #define CREATE_DIR(path) mkdir(path, 0755)
+
+static bool DirectoryExists(const char *path) {
+    struct stat st;
+    return (stat(path, &st) == 0) && S_ISDIR(st.st_mode);
+}
 #endif
 
-static bool CreateDirectory(const char *path, bool dry_run, bool verbose) {
+
+static bool KisoCreateDirectory(const char *path, bool dry_run, bool verbose) {
     if (dry_run) {
         printf("[DRY RUN] Create directory: %s\n", path);
         return true;
@@ -35,7 +48,7 @@ static bool CreateDirectory(const char *path, bool dry_run, bool verbose) {
     return true;
 }
 
-static bool CreateFile(const char *path, const char *data, size_t size, bool dry_run, bool verbose) {
+static bool KisoCreateFile(const char *path, const char *data, size_t size, bool dry_run, bool verbose) {
     if (dry_run) {
         printf("[DRY RUN] Create file: %s\n", path);
         return true;
@@ -120,16 +133,14 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
         return 1;
     }
 
-    struct stat st;
-
-    if (stat(arg, &st) == 0 && S_ISDIR(st.st_mode)) {
+    if (DirectoryExists(arg)) {
         fprintf(stderr, "error: Directory already exists\n");
         return 1;
     }
 
     printf("New project: %s\n", arg);
 
-    if (!CreateDirectory(arg, is_dry_run, is_verbose)) {
+    if (!KisoCreateDirectory(arg, is_dry_run, is_verbose)) {
         return 1;
     }
 
@@ -137,32 +148,32 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
     char temp[1024];
 
     snprintf(temp, sizeof(temp), "%s/.kiso", arg);
-    if (!CreateDirectory(temp, is_dry_run, is_verbose)) {
+    if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
         return 1;
     }
 
     snprintf(temp, sizeof(temp), "%s/src", arg);
-    if (!CreateDirectory(temp, is_dry_run, is_verbose)) {
+    if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
         return 1;
     }
 
     snprintf(temp, sizeof(temp), "%s/shaders", arg);
-    if (!CreateDirectory(temp, is_dry_run, is_verbose)) {
+    if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
         return 1;
     }
 
     snprintf(temp, sizeof(temp), "%s/output", arg);
-    if (!CreateDirectory(temp, is_dry_run, is_verbose)) {
+    if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
         return 1;
     }
 
     snprintf(temp, sizeof(temp), "%s/assets", arg);
-    if (!CreateDirectory(temp, is_dry_run, is_verbose)) {
+    if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
         return 1;
     }
 
     snprintf(temp, sizeof(temp), "%s/extern", arg);
-    if (!CreateDirectory(temp, is_dry_run, is_verbose)) {
+    if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
         return 1;
     }
 
@@ -170,7 +181,7 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
     constexpr char kiso_lua_def_dat[] = {
 #embed ".kiso/kiso.d.lua"
     };
-    if (!CreateFile(temp, kiso_lua_def_dat, sizeof(kiso_lua_def_dat), is_dry_run, is_verbose)) {
+    if (!KisoCreateFile(temp, kiso_lua_def_dat, sizeof(kiso_lua_def_dat), is_dry_run, is_verbose)) {
         return 1;
     }
 
@@ -178,7 +189,7 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
     constexpr char luarc_json_dat[] = {
 #embed ".luarc.json"
     };
-    if (!CreateFile(temp, luarc_json_dat, sizeof(luarc_json_dat), is_dry_run, is_verbose)) {
+    if (!KisoCreateFile(temp, luarc_json_dat, sizeof(luarc_json_dat), is_dry_run, is_verbose)) {
         return 1;
     }
 
@@ -186,7 +197,7 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
     constexpr char main_dat[] = {
 #embed "example_main.lua"
     };
-    if (!CreateFile(temp, main_dat, sizeof(main_dat), is_dry_run, is_verbose)) {
+    if (!KisoCreateFile(temp, main_dat, sizeof(main_dat), is_dry_run, is_verbose)) {
         return 1;
     }
 
@@ -194,7 +205,7 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
     constexpr char kiso_schema_json_dat[] = {
 #embed ".kiso/kiso.schema.json"
     };
-    if (!CreateFile(temp, kiso_schema_json_dat, sizeof(kiso_schema_json_dat), is_dry_run, is_verbose)) {
+    if (!KisoCreateFile(temp, kiso_schema_json_dat, sizeof(kiso_schema_json_dat), is_dry_run, is_verbose)) {
         return 1;
     }
 

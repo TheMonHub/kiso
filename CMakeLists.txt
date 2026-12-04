@@ -17,9 +17,19 @@ set(CMAKE_C_STANDARD 23)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
-add_compile_definitions(
-        _POSIX_C_SOURCE=200809L
-)
+set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -static")
+
+if(WIN32)
+    set(CMAKE_FIND_LIBRARY_SUFFIXES .a .lib)
+else()
+    set(CMAKE_FIND_LIBRARY_SUFFIXES .a)
+endif()
+
+if(UNIX)
+    add_compile_definitions(
+            _POSIX_C_SOURCE=200809L
+    )
+endif()
 
 if (RUN_CLANG_TIDY)
     string(JOIN ","
@@ -36,12 +46,21 @@ if (RUN_CLANG_TIDY)
             -cert-err33-c
     )
 
+    set(CLANG_TIDY_EXTRA_ARGS "")
+    if (MINGW)
+        list(APPEND CLANG_TIDY_EXTRA_ARGS
+                "--extra-arg=--target=x86_64-w64-mingw32"
+                "--extra-arg=--sysroot=/usr/x86_64-w64-mingw32"
+        )
+    endif ()
+
     set(CMAKE_C_CLANG_TIDY
             clang-tidy
             --format-style=file
             "--header-filter=${PROJECT_SOURCE_DIR}/kiso/.*"
             "--checks=${CLANG_TIDY_CHECKS}"
             --warnings-as-errors=*
+            ${CLANG_TIDY_EXTRA_ARGS}
     )
 else ()
     set(CMAKE_C_CLANG_TIDY "")
@@ -80,6 +99,51 @@ if (GIT_FOUND)
 endif ()
 
 # --------------------------------------------------
+# MACROS
+# --------------------------------------------------
+
+macro(pkg_check_modules_static PREFIX)
+    pkg_check_modules(${PREFIX} REQUIRED ${ARGN})
+    if(${PREFIX}_FOUND AND NOT TARGET PkgConfig::${PREFIX}_STATIC)
+        set(_static_libs ${${PREFIX}_STATIC_LINK_LIBRARIES})
+        if(NOT _static_libs)
+            message(STATUS
+                    "${PREFIX}: STATIC_LINK_LIBRARIES is empty, "
+                    "trying find_library()"
+            )
+            foreach(_lib IN LISTS ${PREFIX}_LIBRARIES)
+                set(_find_lib_name "${_lib}")
+                if(DEFINED ${PREFIX}_${_lib}_OVERRIDE)
+                    set(_find_lib_name "${${PREFIX}_${_lib}_OVERRIDE}")
+                endif()
+                unset(_found_lib CACHE)
+                unset(_found_lib)
+                find_library(_found_lib
+                        REQUIRED
+                        NAMES ${_find_lib_name}
+                        HINTS ${${PREFIX}_LIBRARY_DIRS}
+                )
+                list(APPEND _static_libs "${_found_lib}")
+            endforeach()
+        endif()
+
+        add_library(PkgConfig::${PREFIX}_STATIC INTERFACE IMPORTED)
+        target_include_directories(PkgConfig::${PREFIX}_STATIC INTERFACE
+                ${${PREFIX}_INCLUDE_DIRS}
+        )
+        target_compile_options(PkgConfig::${PREFIX}_STATIC INTERFACE
+                ${${PREFIX}_CFLAGS_OTHER}
+        )
+        target_link_libraries(PkgConfig::${PREFIX}_STATIC INTERFACE
+                ${_static_libs}
+        )
+        target_link_options(PkgConfig::${PREFIX}_STATIC INTERFACE
+                ${${PREFIX}_STATIC_LDFLAGS_OTHER}
+        )
+    endif()
+endmacro()
+
+# --------------------------------------------------
 # KISO Dependencies
 # --------------------------------------------------
 
@@ -91,6 +155,6 @@ add_subdirectory(args)
 # --------------------------------------------------
 
 add_subdirectory(kiso/shared)
-add_subdirectory(kiso/vulkan)
+# add_subdirectory(kiso/vulkan)
 add_subdirectory(kiso/core)
 add_subdirectory(kiso/cli)

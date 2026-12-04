@@ -22,7 +22,6 @@ static void FreeConfig(KisoConfig *cfg) {
     if (!cfg) return;
     free(cfg->name);
     free(cfg->entry_point);
-    *cfg = (KisoConfig){0};
 }
 
 static bool parse_yaml_config(FILE *yaml, KisoConfig *cfg) {
@@ -87,9 +86,9 @@ static bool parse_yaml_config(FILE *yaml, KisoConfig *cfg) {
 
             auto value = (const char *)v->data.scalar.value;
 
-            if (strcasecmp(value, "true") == 0) {
+            if (kiso_strcasecmp(value, "true") == 0) {
                 cfg->is_bytecode = true;
-            } else if (strcasecmp(value, "false") == 0) {
+            } else if (kiso_strcasecmp(value, "false") == 0) {
                 cfg->is_bytecode = false;
             } else {
                 fprintf(stderr, "error: 'compile_bytecode' must be true or false.\n");

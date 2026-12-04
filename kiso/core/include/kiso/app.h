@@ -4,7 +4,6 @@
 #ifndef INIT_H
 #define INIT_H
 
-#include <lualib.h>
 #include <lua.h>
 
 void HandleLuaError(lua_State *state);

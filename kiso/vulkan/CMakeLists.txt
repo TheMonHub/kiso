@@ -26,7 +26,7 @@ add_library(KisoVulkan STATIC
 )
 
 # TODO: use volk
-target_link_libraries(KisoVulkan
+target_link_libraries(KisoVulkan PUBLIC
         Vulkan::Vulkan
         KisoShared
 )

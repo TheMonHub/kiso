@@ -7,7 +7,7 @@
 #include <lua.h>
 #include <stdio.h>
 
-#include "args.h"
+#include <args.h>
 #include "kiso/app.h"
 
 // TODO: Implement .kiso file loading

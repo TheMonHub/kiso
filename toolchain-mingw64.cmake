@@ -18,3 +18,14 @@ set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
 # CMake determines how to examine dependencies based on the *host* system, leading to
 # a `file unknown error` unless the target platform is explicitly specified.
 set(CMAKE_GET_RUNTIME_DEPENDENCIES_PLATFORM "windows+pe")
+
+find_program(MINGW_PKG_CONFIG
+        NAMES x86_64-w64-mingw32-pkg-config
+        pkg-config
+        REQUIRED
+)
+
+set(PKG_CONFIG_EXECUTABLE
+        "${MINGW_PKG_CONFIG}"
+        CACHE FILEPATH "MinGW pkg-config executable"
+)

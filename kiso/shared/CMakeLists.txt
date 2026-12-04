@@ -1,7 +1,9 @@
-pkg_check_modules(LuaJIT REQUIRED IMPORTED_TARGET luajit)
-
-# pkg_check_modules(cglm REQUIRED IMPORTED_TARGET cglm)
-# pkg_check_modules(tinyobjloader REQUIRED IMPORTED_TARGET tinyobjloader)
+set(glfw_glfw_OVERRIDE glfw3)
+pkg_check_modules_static(glfw REQUIRED IMPORTED_TARGET glfw3)
+set(LuaJIT_luajit-2.1_OVERRIDE luajit)
+pkg_check_modules_static(LuaJIT REQUIRED IMPORTED_TARGET luajit)
+pkg_check_modules_static(LibArchive REQUIRED IMPORTED_TARGET libarchive)
+pkg_check_modules_static(LibYAML REQUIRED IMPORTED_TARGET yaml-0.1)
 
 add_library(KisoShared STATIC
         src/glfw/glfw_callbacks.c
@@ -29,8 +31,10 @@ target_include_directories(KisoShared PUBLIC
 )
 
 target_link_libraries(KisoShared PUBLIC
-        PkgConfig::LuaJIT
-        glfw
+        PkgConfig::LibArchive_STATIC
+        PkgConfig::LuaJIT_STATIC
+        PkgConfig::LibYAML_STATIC
+        PkgConfig::glfw_STATIC
         logger-c
 )
 
@@ -43,8 +47,17 @@ target_compile_definitions(KisoShared PUBLIC
         PROJECT_VERSION_MAJOR=${CMAKE_PROJECT_VERSION_MAJOR}
         PROJECT_VERSION_MINOR=${CMAKE_PROJECT_VERSION_MINOR}
         PROJECT_VERSION_PATCH=${CMAKE_PROJECT_VERSION_PATCH}
-        _XOPEN_SOURCE=700
 )
+
+file(GENERATE
+        OUTPUT "${PROJECT_BINARY_DIR}/$<CONFIG>/KisoCli-links.txt"
+        CONTENT
+        "$<TARGET_PROPERTY:KisoCli,LINK_LIBRARIES>\n"
+)
+
+if(NOT WIN32)
+    target_compile_definitions(KisoShared PUBLIC _POSIX_C_SOURCE=200809L _XOPEN_SOURCE=700)
+endif()
 
 if (GIT_COMMIT_HASH)
     message(STATUS "Git short commit: ${GIT_COMMIT_HASH}")
