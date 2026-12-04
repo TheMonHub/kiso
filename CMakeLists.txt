@@ -17,6 +17,10 @@ set(CMAKE_C_STANDARD 23)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
+add_compile_definitions(
+        _POSIX_C_SOURCE=200809L
+)
+
 if (RUN_CLANG_TIDY)
     string(JOIN ","
             CLANG_TIDY_CHECKS

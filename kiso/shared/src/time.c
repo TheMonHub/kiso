@@ -25,10 +25,6 @@ double GetMonotonicTime() {
 
 #else
 
-#ifndef _XOPEN_SOURCE
-// NOLINTNEXTLINE(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp)
-#define _XOPEN_SOURCE 700
-#endif
 #include <time.h>
 #include <unistd.h>
 
