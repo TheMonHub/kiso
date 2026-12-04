@@ -21,6 +21,7 @@ typedef struct KisoManifest {
     KisoIndent indent;
     char luajit_timestamp[10 + 1];
     char entry_point[16 + 1];
+    bool is_bytecode;
 } KisoManifest;
 
 #endif // KAF_H

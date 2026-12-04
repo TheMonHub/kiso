@@ -12,7 +12,9 @@ directly. File permission must be discarded.
 The file must contain a directory named `code` which contains the Lua
 code of the application. The file should have the original filename
 and path relative to the project of the Lua source file usable by
-the written Lua code and must have the `.lua` extension.
+the written Lua code and must have the `.lua` extension. If the
+is_bytecode is true, the file must have the `.luac` extension and
+ be a Lua bytecode file.
 
 The file must contain a directory named `data` which contains the
 data files of the application. The data file should have the original
@@ -42,11 +44,9 @@ typedef struct KisoIndent {
 
 typedef struct KisoManifest {
     KisoIndent indent;
-    char luajit_timestamp[10 + 1]; // Must match the runtime in the
-                                   // future where the written Lua
-                                   // code was compiled into bytecode
-                                   // somewhere in version 1.1.
+    char luajit_timestamp[10 + 1];
     char entry_point[16 + 1]; // File name of the entry point with no
-                          //extension relative to the `code` directory
+                              //extension relative to the `code` directory
+    bool is_bytecode;
 } KisoManifest;
 ```

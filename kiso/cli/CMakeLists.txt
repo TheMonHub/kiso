@@ -3,8 +3,6 @@ pkg_check_modules(ShaderC REQUIRED IMPORTED_TARGET shaderc)
 
 add_executable(KisoCli
         src/main.c
-        src/verify.c
-        src/verify.h
         src/new_cmd_callback.h
         src/run_cmd_callback.h
         src/pack_cmd_callback.h

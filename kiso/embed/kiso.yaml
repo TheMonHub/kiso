@@ -2,8 +2,4 @@
 
 name: "%s"
 entry_point: "main"
-
-deps:
-  # lua-cjson:
-  #   version: "2.1.0.10-1"
-  #   repository: https://luarocks.org
+compile_bytecode: false

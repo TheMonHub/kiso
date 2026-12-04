@@ -17,6 +17,10 @@ add_library(KisoShared STATIC
         include/kiso/time.h
         include/kiso/kaf.h
         include/kiso/yaml_conf_parser.h
+        src/verify.c
+        include/kiso/verify.h
+        src/pack.c
+        include/kiso/pack.h
 )
 
 target_include_directories(KisoShared PUBLIC

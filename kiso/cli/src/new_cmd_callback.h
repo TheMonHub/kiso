@@ -6,7 +6,7 @@
 #include <stdio.h>
 
 #include "args.h"
-#include "verify.h"
+#include "../../shared/include/kiso/verify.h"
 
 
 #ifdef _WIN32
@@ -157,6 +157,11 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
     }
 
     snprintf(temp, sizeof(temp), "%s/assets", arg);
+    if (!CreateDirectory(temp, is_dry_run, is_verbose)) {
+        return 1;
+    }
+
+    snprintf(temp, sizeof(temp), "%s/extern", arg);
     if (!CreateDirectory(temp, is_dry_run, is_verbose)) {
         return 1;
     }
