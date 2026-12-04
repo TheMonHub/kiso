@@ -23,7 +23,9 @@ static int RunCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
     lua_State *state = nullptr;
     const int status = RunAppFolder(path, &state, args_i - 1, args + 1);
     if (status != 0) {
-        lua_close(state);
+        if (state != nullptr) {
+            lua_close(state);
+        }
         return status;
     }
 

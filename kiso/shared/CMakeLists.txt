@@ -21,6 +21,7 @@ add_library(KisoShared STATIC
         include/kiso/verify.h
         src/pack.c
         include/kiso/pack.h
+        src/common.c
 )
 
 target_include_directories(KisoShared PUBLIC
@@ -42,6 +43,7 @@ target_compile_definitions(KisoShared PUBLIC
         PROJECT_VERSION_MAJOR=${CMAKE_PROJECT_VERSION_MAJOR}
         PROJECT_VERSION_MINOR=${CMAKE_PROJECT_VERSION_MINOR}
         PROJECT_VERSION_PATCH=${CMAKE_PROJECT_VERSION_PATCH}
+        _XOPEN_SOURCE=700
 )
 
 if (GIT_COMMIT_HASH)

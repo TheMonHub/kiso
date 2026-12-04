@@ -134,11 +134,23 @@ static int AddArchivePath(struct archive *tar, const char *archive_path, const c
             }
 
             char buff[8192];
-            size_t len;
-            while ((len = fread(buff, 1, sizeof(buff), fp)) > 0) {
-                if (archive_write_data(tar, buff, len) < 0) {
-                    fprintf(stderr, "error: %s\n", archive_error_string(tar));
+
+            while (true) {
+                const size_t len = fread(buff, 1, sizeof(buff), fp);
+
+                if (len > 0) {
+                    if (archive_write_data(tar, buff, len) < 0) {
+                        fprintf(stderr, "error: %s\n", archive_error_string(tar));
+                        result = 1;
+                        break;
+                    }
+                }
+                if (ferror(fp)) {
+                    perror("Failed to read file");
                     result = 1;
+                    break;
+                }
+                if (feof(fp)) {
                     break;
                 }
             }

@@ -93,6 +93,11 @@ function kiso.abort(code) end
 --- @see kiso.abort
 function kiso.kill(code) end
 
+--- Path to external dependencies. This is automatically appended to package.cpath and package.path at boot time.
+--- This field will not have a trailing / or \
+--- @type string
+kiso.externPath = ""
+
 --- KISO enumerators.
 --- @class kisoEnum
 kiso.enum = {}

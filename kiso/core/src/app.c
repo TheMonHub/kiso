@@ -323,23 +323,14 @@ int RunAppFolder(const char *path, lua_State **out, const int argc, char *argv[]
     // + 16
     // + ".lua\0" = 5 bytes
     const size_t path_len = strlen(path);
-    const size_t path_allocate_size = path_len + 5 + 16 + 5;
+    const size_t path_allocate_size = path_len + 5 + strlen(project_conf.entry_point) + 5;
     char *file_to_run = malloc(path_allocate_size);
     if (file_to_run == nullptr) {
         log_error("Failed to allocate memory for file path");
         FreeConfig(&project_conf);
         return 1;
     }
-    if (path_allocate_size < path_len + 5 + 16 + 5) {
-        log_error("Insufficient memory for file path");
-        free(file_to_run);
-        FreeConfig(&project_conf);
-        return 1;
-    }
-    strncpy(file_to_run, path, path_allocate_size);
-    strncat(file_to_run, "/src/", path_allocate_size - path_len);
-    strncat(file_to_run, project_conf.entry_point, path_allocate_size - path_len - 5);
-    strncat(file_to_run, ".lua", path_allocate_size - path_len - 5 - strlen(project_conf.entry_point));
+    snprintf(file_to_run, path_allocate_size, "%s/src/%s.lua", path, project_conf.entry_point);
     FreeConfig(&project_conf);
 
     lua_State *state = nullptr;
@@ -381,6 +372,24 @@ int RunAppFolder(const char *path, lua_State **out, const int argc, char *argv[]
 
     lua_pushcfunction(state, LuaKisoKill);
     lua_setfield(state, -2, "kill");
+
+    // "/extern\0" = 8 bytes
+    const size_t extern_path_len = path_len + 8;
+    char *extern_path = malloc(extern_path_len);
+    if (extern_path == nullptr) {
+        log_error("Insufficient memory for external dependencies path");
+        free(file_to_run);
+        return 1;
+    }
+    snprintf(extern_path, extern_path_len, "%s/extern", path);
+
+    char *abs_extern_path = realpath(path, NULL);
+
+    lua_pushstring(state, abs_extern_path);
+    lua_setfield(state, -2, "externPath");
+
+    free(extern_path);
+    free(abs_extern_path);
 
     lua_setglobal(state, "kiso");
 

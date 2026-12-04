@@ -4,7 +4,11 @@ kiso.callbacks.update = {}
 
 kiso.enum = {}
 
-package.cpath = package.cpath:gsub(";.*", "")
+local ext = package.cpath:match("%?%.(%w+)") or "so"
+local sep = package.config:sub(1, 1)
+local base = kiso.externPath:match("[/\\]$") and kiso.externPath or (kiso.externPath .. sep)
+
+package.cpath = package.cpath:gsub(";.*", "") .. ";" .. base .. "?." .. ext
 package.path = "./?.lua;./?.luac"
 
 kiso.enum.exitRequestType = {
@@ -12,7 +16,7 @@ kiso.enum.exitRequestType = {
     Terminate = 15,
 }
 
-function kiso.callbacks.onExitRequest(requestType)
+function kiso.callbacks.onExitRequest()
     kiso.exit(0)
 end
 
