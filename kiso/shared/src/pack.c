@@ -205,25 +205,21 @@ int PackProject(const char *path, const KisoConfig *project_conf, bool is_verbos
         goto cleanup;
     }
 
-    // Pack assets.
     snprintf(temp_path, temp_path_size, "%s/assets", path);
     if (AddArchivePath(tar, "data", temp_path, is_verbose) != 0) {
         goto cleanup;
     }
 
-    // Pack external dependencies.
     snprintf(temp_path, temp_path_size, "%s/extern", path);
     if (AddArchivePath(tar, "extern", temp_path, is_verbose) != 0) {
         goto cleanup;
     }
 
-    // Pack source code.
     snprintf(temp_path, temp_path_size, "%s/src", path);
     if (AddArchivePath(tar, "code", temp_path, is_verbose) != 0) {
         goto cleanup;
     }
 
-    // Build manifest.
     KisoManifest manifest = {
         .indent = (KisoIndent) {
             .magic = KISO_MAGIC,

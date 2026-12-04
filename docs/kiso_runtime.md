@@ -10,14 +10,14 @@ package.cpath
 -------------
 
 package.cpath is set to only search for libraries in the same
-directory and path to unpacked libraries from the same KAF file
+directory and path to external libraries from the same KAF file
 the application started on.
 
 package.path
 ------------
 
 package.path is set to only search for Lua files (.lua) or bytecodes
-(.luac) in the same directory or path to unpacked modules from the
+(.luac) in the same directory or path to external modules from the
 same KAF file the application started on.
 
 Application Loop
