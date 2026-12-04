@@ -330,7 +330,7 @@ int RunAppFolder(const char *path, lua_State **out, const int argc, char *argv[]
         FreeConfig(&project_conf);
         return 1;
     }
-    if (path_allocate_size <= path_len + 5 + 16 + 5) {
+    if (path_allocate_size < path_len + 5 + 16 + 5) {
         log_error("Insufficient memory for file path");
         free(file_to_run);
         FreeConfig(&project_conf);
