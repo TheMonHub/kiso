@@ -7,6 +7,7 @@ include(FetchContent)
 set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(GLFW_INSTALL OFF CACHE BOOL "" FORCE)
 
 FetchContent_Declare(
         glfw
@@ -82,6 +83,7 @@ message(STATUS "LuaJIT timestamp: ${LuaJIT_TIMESTAMP}")
 # --------------------------------------------------
 
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
 
 set(ENABLE_TAR OFF CACHE BOOL "" FORCE)
 set(ENABLE_CPIO OFF CACHE BOOL "" FORCE)
@@ -128,11 +130,19 @@ FetchContent_MakeAvailable(libarchive)
 # LibYAML
 # --------------------------------------------------
 
+# Prevent the declaration of install() in libyaml's CMakeLists.txt
 FetchContent_Declare(
         libyaml
         GIT_REPOSITORY https://github.com/yaml/libyaml.git
-        GIT_TAG        0.2.7
+        GIT_TAG 0.2.7
+
+        PATCH_COMMAND
+        bash -c
+        "git apply --check '${CMAKE_SOURCE_DIR}/kiso/shared/libyaml-no-install.patch' &&
+         git apply '${CMAKE_SOURCE_DIR}/kiso/shared/libyaml-no-install.patch' ||
+         git apply --reverse --check '${CMAKE_SOURCE_DIR}/kiso/shared/libyaml-no-install.patch'"
 )
+
 FetchContent_MakeAvailable(libyaml)
 
 # --------------------------------------------------
