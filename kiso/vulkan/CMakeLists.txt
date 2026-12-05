@@ -79,6 +79,7 @@ add_custom_target(
         DEPENDS ${SPIRV_BINARY_FILES}
 )
 
+add_dependencies(KisoGeneratedFiles KisoSPRIVShader)
 add_dependencies(KisoVulkan KisoSPRIVShader)
 
 target_compile_options(KisoVulkan PRIVATE

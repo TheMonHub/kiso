@@ -60,8 +60,8 @@ clang-tidy
 You will need to run clang-tidy to lint your code. All clang-tidy
 issues should be addressed
 
-You can run the check through CMake directly by turning on
-`RUN_CLANG_TIDY`.
+You can run the check using the [bash script](clang_tidy_check.sh)
+located in the root of this repository.
 
 If the linter complains about something intentional, you may disable
 lint for that certain part of code with the comments below. Always

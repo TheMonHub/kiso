@@ -1,4 +1,5 @@
-pkg_check_modules_static(ShaderC REQUIRED IMPORTED_TARGET shaderc_combined)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(Shaderc REQUIRED IMPORTED_TARGET shaderc_combined)
 
 add_executable(KisoCli
         src/main.c
@@ -17,7 +18,7 @@ install(TARGETS KisoCli
 target_link_libraries(KisoCli PRIVATE
         KisoCore
         args
-        PkgConfig::ShaderC_STATIC
+        PkgConfig::Shaderc
 )
 
 target_include_directories(KisoCli PRIVATE

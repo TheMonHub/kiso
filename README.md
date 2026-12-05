@@ -18,26 +18,24 @@ Building
 --------
 
 To build KISO, you will need the following installed in your system:
-- Vulkan SDK (1.3+)
-- GLFW (3.4+)
-- Git
 - CMake (4.4+)
-- GCC (C23)
-- LuaJIT (2.1)
-- LibArchive
+- Make
+- Ninja (optional)
+- Git
+- Clang (C23)
+- LLD
 - PkgConfig
-- LibYAML
+- Vulkan SDK (1.3+)
 - Shaderc
 
 Please ensure that the library dependencies are accessible through
-pkg-config. And all the dependencies are static.
-You may have to build the dependencies from source or use a
-development version of a package.
+pkg-config. The other dependencies unlisted here are built from
+source right in the repository.
 
 You can then directly run the build commands through CMake.
 
 ```bash
-cmake -B build
+cmake -B build -G Ninja
 cmake --build build
 sudo cmake --install build # optional! install KISO command-line tools
 ```
