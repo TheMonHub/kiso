@@ -2,7 +2,11 @@ cmake_minimum_required(VERSION 4.4)
 
 set(CMAKE_C_COMPILER clang)
 set(CMAKE_CXX_COMPILER clang++)
+if (TERMUX)
+
+else()
 set(CMAKE_LINKER_TYPE LLD)
+endif()
 
 project(Kiso
         VERSION 0.1.0
