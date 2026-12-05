@@ -1,6 +1,3 @@
-// Copyright 2026 Podchara Phanthakhot
-// SPDX-License-Identifier: Apache-2.0
-
 // -----------------------------------------------------------------------------
 // Args: a C99 library for parsing command line arguments.
 // Version: 3.3.0

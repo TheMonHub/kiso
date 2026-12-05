@@ -26,8 +26,8 @@ To build KISO, you will need the following installed in your system:
 - LuaJIT (2.1)
 - LibArchive
 - PkgConfig
-- yaml-0.1
-- shaderc
+- LibYAML
+- Shaderc
 
 Please ensure that the library dependencies are accessible through
 pkg-config. And all the dependencies are static.
