@@ -19,7 +19,8 @@ Building
 
 To build KISO, you will need the following installed in your system:
 - CMake (4.4+)
-- Ninja
+- Make
+- Ninja (optional)
 - Git
 - Clang (C23)
 - LLD
@@ -34,7 +35,7 @@ source right in the repository.
 You can then directly run the build commands through CMake.
 
 ```bash
-cmake -B build
+cmake -B build -G Ninja
 cmake --build build
 sudo cmake --install build # optional! install KISO command-line tools
 ```
