@@ -11,13 +11,6 @@ project(Kiso
         LANGUAGES C
 )
 
-find_program(CLANG_TIDY_EXE NAMES clang-tidy)
-if (CLANG_TIDY_EXE)
-    option(RUN_CLANG_TIDY "Run clang-tidy linter" ON)
-else ()
-    option(RUN_CLANG_TIDY "Run clang-tidy linter" OFF)
-endif ()
-
 set(CMAKE_C_STANDARD 23)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS ON)
