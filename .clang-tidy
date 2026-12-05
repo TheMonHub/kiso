@@ -1,0 +1,14 @@
+Checks: >
+  bugprone-*,
+  performance-*,
+  clang-analyzer-*,
+  cert-*,
+  modernize-use-nodiscard,
+  -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling,
+  -clang-diagnostic-unknown-attributes,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-signed-bitwise,
+  -cert-err33-c
+
+WarningsAsErrors: '*'
+ExcludeHeaderFilterRegex: '.*/_deps/.*'

@@ -5,3 +5,4 @@
 # Build directories
 build/
 cmake-build-*/
+clang-tidy-build/

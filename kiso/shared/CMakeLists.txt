@@ -1,9 +1,143 @@
-set(glfw_glfw_OVERRIDE glfw3)
-pkg_check_modules_static(glfw REQUIRED IMPORTED_TARGET glfw3)
-set(LuaJIT_luajit-2.1_OVERRIDE luajit)
-pkg_check_modules_static(LuaJIT REQUIRED IMPORTED_TARGET luajit)
-pkg_check_modules_static(LibArchive REQUIRED IMPORTED_TARGET libarchive)
-pkg_check_modules_static(LibYAML REQUIRED IMPORTED_TARGET yaml-0.1)
+# --------------------------------------------------
+# GLFW
+# --------------------------------------------------
+
+include(FetchContent)
+
+set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
+set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+
+FetchContent_Declare(
+        glfw
+        GIT_REPOSITORY https://github.com/glfw/glfw.git
+        GIT_TAG        3.4
+)
+FetchContent_MakeAvailable(glfw)
+
+# --------------------------------------------------
+# LuaJIT
+# --------------------------------------------------
+
+include(ExternalProject)
+
+set(LUAJIT_PREFIX "${CMAKE_BINARY_DIR}/_deps/luajit")
+set(LUAJIT_SRC_DIR "${LUAJIT_PREFIX}/src/luajit_ext")
+
+if(MSVC)
+    set(LUAJIT_BUILD_CMD cmd /c msvcbuild.bat static)
+    set(LUAJIT_LIB "${LUAJIT_SRC_DIR}/src/lua51.lib")
+elseif(MINGW)
+    set(LUAJIT_BUILD_CMD make
+            "HOST_CC=gcc -m64"
+            CROSS=x86_64-w64-mingw32-
+            TARGET_SYS=Windows
+            BUILDMODE=static
+    )
+    set(LUAJIT_LIB "${LUAJIT_SRC_DIR}/src/libluajit.a")
+else()
+    set(LUAJIT_BUILD_CMD make BUILDMODE=static)
+    set(LUAJIT_LIB "${LUAJIT_SRC_DIR}/src/libluajit.a")
+endif()
+
+ExternalProject_Add(luajit_ext
+        GIT_REPOSITORY    https://luajit.org/git/luajit.git
+        GIT_TAG           v2.1
+        PREFIX            "${LUAJIT_PREFIX}"
+        CONFIGURE_COMMAND ""
+        BUILD_COMMAND     ${LUAJIT_BUILD_CMD}
+        BUILD_IN_SOURCE   1
+        INSTALL_COMMAND   ""
+        BUILD_BYPRODUCTS  "${LUAJIT_LIB}"
+)
+
+add_library(luajit STATIC IMPORTED GLOBAL)
+
+file(MAKE_DIRECTORY "${LUAJIT_SRC_DIR}/src")
+
+set_target_properties(luajit PROPERTIES
+        IMPORTED_LOCATION "${LUAJIT_LIB}"
+        INTERFACE_INCLUDE_DIRECTORIES "${LUAJIT_SRC_DIR}/src"
+)
+add_dependencies(luajit luajit_ext)
+
+set(LuaJIT_VERSION "2.1")
+
+execute_process(
+        COMMAND git -C "${LUAJIT_SRC_DIR}" log -1 --format=%ct
+        OUTPUT_VARIABLE LuaJIT_TIMESTAMP
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+        RESULT_VARIABLE GIT_RESULT
+)
+
+if(NOT GIT_RESULT EQUAL 0)
+    message(FATAL_ERROR "Could not determine LuaJIT timestamp")
+endif()
+
+message(STATUS "LuaJIT version: ${LuaJIT_VERSION}")
+message(STATUS "LuaJIT timestamp: ${LuaJIT_TIMESTAMP}")
+
+# --------------------------------------------------
+# LibArchive
+# --------------------------------------------------
+
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+
+set(ENABLE_TAR OFF CACHE BOOL "" FORCE)
+set(ENABLE_CPIO OFF CACHE BOOL "" FORCE)
+set(ENABLE_CAT OFF CACHE BOOL "" FORCE)
+set(ENABLE_UNZIP OFF CACHE BOOL "" FORCE)
+
+set(ENABLE_TEST OFF CACHE BOOL "" FORCE)
+set(ENABLE_COVERAGE OFF CACHE BOOL "" FORCE)
+set(ENABLE_CLANG_TIDY OFF CACHE BOOL "" FORCE)
+
+set(ENABLE_ZLIB OFF CACHE BOOL "" FORCE)
+set(ENABLE_BZip2 OFF CACHE BOOL "" FORCE)
+set(ENABLE_LZMA OFF CACHE BOOL "" FORCE)
+set(ENABLE_LZ4 OFF CACHE BOOL "" FORCE)
+set(ENABLE_LZO OFF CACHE BOOL "" FORCE)
+set(ENABLE_ZSTD OFF CACHE BOOL "" FORCE)
+
+set(ENABLE_OPENSSL OFF CACHE BOOL "" FORCE)
+set(ENABLE_MBEDTLS OFF CACHE BOOL "" FORCE)
+set(ENABLE_NETTLE OFF CACHE BOOL "" FORCE)
+set(ENABLE_LIBB2 OFF CACHE BOOL "" FORCE)
+set(ENABLE_MD OFF CACHE BOOL "" FORCE)
+set(ENABLE_CNG OFF CACHE BOOL "" FORCE)
+
+set(ENABLE_LIBXML2 OFF CACHE BOOL "" FORCE)
+set(ENABLE_BSDXML OFF CACHE BOOL "" FORCE)
+set(ENABLE_EXPAT OFF CACHE BOOL "" FORCE)
+set(ENABLE_WIN32_XMLLITE OFF CACHE BOOL "" FORCE)
+
+set(ENABLE_PCREPOSIX OFF CACHE BOOL "" FORCE)
+set(ENABLE_PCRE2POSIX OFF CACHE BOOL "" FORCE)
+set(ENABLE_XATTR OFF CACHE BOOL "" FORCE)
+set(ENABLE_ACL OFF CACHE BOOL "" FORCE)
+set(ENABLE_ICONV OFF CACHE BOOL "" FORCE)
+
+FetchContent_Declare(
+        libarchive
+        GIT_REPOSITORY https://github.com/libarchive/libarchive.git
+        GIT_TAG        v3.8.11
+)
+FetchContent_MakeAvailable(libarchive)
+
+# --------------------------------------------------
+# LibYAML
+# --------------------------------------------------
+
+FetchContent_Declare(
+        libyaml
+        GIT_REPOSITORY https://github.com/yaml/libyaml.git
+        GIT_TAG        0.2.7
+)
+FetchContent_MakeAvailable(libyaml)
+
+# --------------------------------------------------
+# KISO
+# --------------------------------------------------
 
 add_library(KisoShared STATIC
         src/glfw/glfw_callbacks.c
@@ -31,10 +165,10 @@ target_include_directories(KisoShared PUBLIC
 )
 
 target_link_libraries(KisoShared PUBLIC
-        PkgConfig::LibArchive_STATIC
-        PkgConfig::LuaJIT_STATIC
-        PkgConfig::LibYAML_STATIC
-        PkgConfig::glfw_STATIC
+        archive_static
+        luajit
+        yaml
+        glfw
         logger-c
 )
 
@@ -86,21 +220,6 @@ else ()
     message(WARNING "Could not Get git branch")
 endif ()
 
-string(REGEX REPLACE "^2.1." "" LuaJIT_TIMESTAMP "${LuaJIT_VERSION}")
-string(SUBSTRING "${LuaJIT_VERSION}" 0 3 LuaJIT_VERSION)
-
-if (NOT LuaJIT_VERSION STREQUAL "2.1")
-    message(FATAL_ERROR "Unsupported LuaJIT version")
-endif ()
-
-string(LENGTH "${LuaJIT_TIMESTAMP}" LuaJIT_TIMESTAMP_LEN)
-if (LuaJIT_TIMESTAMP_LEN GREATER 10)
-    message(FATAL_ERROR "LuaJIT timestamp is too long")
-endif ()
-
-message(STATUS "LuaJIT version: ${LuaJIT_VERSION}")
-message(STATUS "LuaJIT timestamp: ${LuaJIT_TIMESTAMP}")
-
 target_compile_definitions(KisoShared PUBLIC
         LUAJIT_VERSION="${LuaJIT_VERSION}"
 )
@@ -148,6 +267,7 @@ add_custom_target(
         DEPENDS ${EMBED_OUT_FILES}
 )
 
+add_dependencies(KisoGeneratedFiles KisoEmbed)
 add_dependencies(KisoShared KisoEmbed)
 
 target_compile_options(KisoShared PUBLIC

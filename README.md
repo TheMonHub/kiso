@@ -18,15 +18,13 @@ Building
 --------
 
 To build KISO, you will need the following installed in your system:
-- Vulkan SDK (1.3+)
-- GLFW (3.4+)
-- Git
 - CMake (4.4+)
-- GCC (C23)
-- LuaJIT (2.1)
-- LibArchive
+- Ninja
+- Git
+- Clang (C23)
+- LLD
 - PkgConfig
-- LibYAML
+- Vulkan SDK (1.3+)
 - Shaderc
 
 Please ensure that the library dependencies are accessible through
