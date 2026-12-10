@@ -26,7 +26,7 @@ modules and libraries that the application depends on. The files must
 have the same folder structure as the module or library usable
 through require function by the written Lua code.
 
-The file must contain a directory named `shaders` which contains the
+The file must contain a directory named `shader` which contains the
 shader SPIR-V bytecode of the application. The bytecode file should
 have the original filename of the shader source file usable by the
 written Lua code and must have the `.spv` extension.

@@ -1,7 +1,9 @@
 // Copyright 2026 Dechawut Udomsri
 // SPDX-License-Identifier: Apache-2.0
 
+#include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include <lua5.1/lua.h>
 #include <lua5.1/lualib.h>

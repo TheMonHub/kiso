@@ -29,15 +29,15 @@ static int PackCmdCallback(char *cmd_name, ArgParser *cmd_parser) {
         path = ap_get_arg_at_index(cmd_parser, 0);
     }
 
-    const size_t temp_str_size = strlen(path) + 11;
-    char *config_path = malloc(temp_str_size);
+    const size_t config_str_size = strlen(path) + sizeof("/kiso.yaml");
+    char *config_path = malloc(config_str_size);
 
     if (config_path == NULL) {
         fprintf(stderr, "error: Failed to allocate memory for config path\n");
         return 1;
     }
 
-    snprintf(config_path, temp_str_size, "%s/kiso.yaml", path);
+    snprintf(config_path, config_str_size, "%s/kiso.yaml", path);
 
     LOG_VERBOSE(is_verbose, "Opening project config at '%s'", config_path);
 
@@ -49,7 +49,7 @@ static int PackCmdCallback(char *cmd_name, ArgParser *cmd_parser) {
         return 1;
     }
 
-    KisoConfig project_conf = {0};
+    KisoConfig project_conf = {};
 
     if (!parse_yaml_config(project_conf_file, &project_conf)) {
         fprintf(stderr, "error: Failed to parse kiso.yaml\n");

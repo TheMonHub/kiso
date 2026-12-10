@@ -10,6 +10,7 @@
 #include "archive.h"
 #include "archive_entry.h"
 #include "kiso/kaf.h"
+#include "kiso/clua.h"
 
 #define LOG_VERBOSE(verbose, fmt, ...) \
     if (verbose) { \
@@ -167,18 +168,185 @@ static int AddArchivePath(struct archive *tar, const char *archive_path, const c
     return result;
 }
 
+// Duplicate code go brr
+
+static int AddArchivePathAndProcessLua(
+    struct archive *tar,
+    const char *archive_path,
+    const char *disk_path,
+    bool is_verbose
+) {
+    LOG_VERBOSE(is_verbose, "Scanning directory '%s' -> archive prefix '%s'",
+                disk_path, archive_path);
+
+    struct archive *disk = archive_read_disk_new();
+    if (disk == NULL) {
+        return 1;
+    }
+
+    archive_read_disk_set_symlink_physical(disk);
+
+    if (archive_read_disk_open(disk, disk_path) != ARCHIVE_OK) {
+        fprintf(stderr, "error (%s): %s\n",
+                disk_path, archive_error_string(disk));
+        archive_read_free(disk);
+        return 1;
+    }
+
+    struct archive_entry *entry = archive_entry_new();
+    if (entry == NULL) {
+        archive_read_close(disk);
+        archive_read_free(disk);
+        return 1;
+    }
+
+    const size_t base_len = strlen(disk_path);
+    char final_path[1024];
+    int result = 0;
+
+    while (archive_read_next_header2(disk, entry) == ARCHIVE_OK) {
+        archive_read_disk_descend(disk);
+
+        const char *current_path = archive_entry_pathname(entry);
+        const char *rel_path = current_path + base_len;
+
+        while (*rel_path == '/' || *rel_path == '\\') {
+            rel_path++;
+        }
+
+        if (*rel_path == '\0') {
+            if (archive_path[0] == '\0') {
+                archive_entry_clear(entry);
+                continue;
+            }
+
+            snprintf(final_path, sizeof(final_path), "%s", archive_path);
+        } else if (archive_path[0] != '\0') {
+            snprintf(final_path, sizeof(final_path), "%s/%s",
+                     archive_path, rel_path);
+        } else {
+            snprintf(final_path, sizeof(final_path), "%s", rel_path);
+        }
+
+        for (char *p = final_path; *p; ++p) {
+            if (*p == '\\') {
+                *p = '/';
+            }
+        }
+
+        const char *entry_path = archive_entry_sourcepath(entry);
+        bool is_directory = archive_entry_filetype(entry) == AE_IFDIR;
+
+        char *bytecode = NULL;
+        size_t bytecode_size = 0;
+        bool is_lua = false;
+
+        if (!is_directory) {
+            const char *ext = strrchr(final_path, '.');
+
+            if (ext == NULL) {
+                fprintf(stderr, "error: File '%s' has no extension\n",
+                        entry_path);
+                result = 1;
+                break;
+            }
+
+            if (strcmp(ext, ".lua") == 0) {
+                is_lua = true;
+
+                const size_t len = strlen(final_path);
+
+                if (len + 4 >= sizeof(final_path)) {
+                    fprintf(stderr, "error: Archive path too long: '%s'\n", final_path);
+                    result = 1;
+                    break;
+                }
+
+                strcat(final_path, "bc");
+
+                if (CompileLuaToBuffer(entry_path, &bytecode,
+                                       &bytecode_size) != 0) {
+                    fprintf(stderr, "error: Failed to compile Lua file '%s'\n", entry_path);
+                    result = 1;
+                    break;
+                }
+
+                LOG_VERBOSE(is_verbose, "Compiled %s -> %s", entry_path, final_path);
+
+                archive_entry_set_size(entry, bytecode_size);
+
+            } else if (strcmp(ext, ".luabc") == 0) {
+                is_lua = false;
+            } else {
+                fprintf(stderr, "error: Unsupported file extension in '%s'\n", entry_path);
+                result = 1;
+                break;
+            }
+        }
+
+        LOG_VERBOSE(is_verbose, "Adding '%s' -> '%s' (%lld bytes)",
+                    entry_path, final_path,
+                    (long long)archive_entry_size(entry));
+
+        archive_entry_set_pathname(entry, final_path);
+        archive_entry_set_perm(entry, 0755);
+
+        if (archive_write_header(tar, entry) != ARCHIVE_OK) {
+            fprintf(stderr, "error: %s\n", archive_error_string(tar));
+            free(bytecode);
+            result = 1;
+            break;
+        }
+
+        if (is_lua) {
+            if (archive_write_data(tar, bytecode, bytecode_size) < 0) {
+                fprintf(stderr, "error: %s\n", archive_error_string(tar));
+                free(bytecode);
+                result = 1;
+                break;
+            }
+            free(bytecode);
+        } else if (!is_directory) {
+            char buffer[8192];
+            ssize_t bytes_read;
+            FILE *fp = fopen(entry_path, "rb");
+            if (fp == NULL) {
+                fprintf(stderr, "error: Cannot open '%s'\n", entry_path);
+                result = 1;
+                break;
+            }
+            while ((bytes_read = fread(buffer, 1, sizeof(buffer), fp)) > 0) {
+                if (archive_write_data(tar, buffer, bytes_read) < 0) {
+                    fprintf(stderr, "error: %s\n",
+                            archive_error_string(tar));
+                    result = 1;
+                    break;
+                }
+            }
+            fclose(fp);
+            if (result != 0) {
+                break;
+            }
+        }
+        archive_entry_clear(entry);
+    }
+    archive_entry_free(entry);
+    archive_read_close(disk);
+    archive_read_free(disk);
+    return result;
+}
+
 int PackProject(const char *path, const KisoConfig *project_conf, bool is_verbose) {
     int result = 1;
     struct archive *tar = NULL;
-    char *out_path = NULL;
+    char *out_path;
     char *temp_path = NULL;
     bool archive_opened = false;
 
-    const size_t out_path_size =
-        strlen(path) + 8 + strlen(project_conf->name) + 6;
+    const size_t out_path_size = strlen(path) + sizeof("/output/") + strlen(project_conf->name) + sizeof(".kiso");
 
     out_path = malloc(out_path_size);
-    if (out_path == NULL) {
+    if (out_path == nullptr) {
         fprintf(stderr, "error: Failed to allocate memory for output path\n");
         goto cleanup;
     }
@@ -189,7 +357,7 @@ int PackProject(const char *path, const KisoConfig *project_conf, bool is_verbos
     LOG_VERBOSE(is_verbose, "Creating USTAR archive at '%s'", out_path);
 
     tar = archive_write_new();
-    if (tar == NULL) {
+    if (tar == nullptr) {
         fprintf(stderr, "error: Failed to create kiso archive\n");
         goto cleanup;
     }
@@ -209,10 +377,12 @@ int PackProject(const char *path, const KisoConfig *project_conf, bool is_verbos
 
     archive_opened = true;
 
-    const size_t temp_path_size = strlen(path) + 9;
+    // Allocate the longest path to save allocation call
+    // The longest path is /shaders
+    const size_t temp_path_size = strlen(path) + sizeof("/shaders");
     temp_path = malloc(temp_path_size);
 
-    if (temp_path == NULL) {
+    if (temp_path == nullptr) {
         fprintf(stderr, "error: Failed to allocate memory for code path\n");
         goto cleanup;
     }
@@ -228,8 +398,14 @@ int PackProject(const char *path, const KisoConfig *project_conf, bool is_verbos
     }
 
     snprintf(temp_path, temp_path_size, "%s/src", path);
-    if (AddArchivePath(tar, "code", temp_path, is_verbose) != 0) {
-        goto cleanup;
+    if (project_conf->is_bytecode == true) {
+        if (AddArchivePathAndProcessLua(tar, "code", temp_path, is_verbose) != 0) {
+            goto cleanup;
+        }
+    } else {
+        if (AddArchivePath(tar, "code", temp_path, is_verbose) != 0) {
+            goto cleanup;
+        }
     }
 
     KisoManifest manifest = {
@@ -271,7 +447,7 @@ cleanup:
         }
     }
 
-    if (tar != NULL) {
+    if (tar != nullptr) {
         archive_write_free(tar);
     }
 

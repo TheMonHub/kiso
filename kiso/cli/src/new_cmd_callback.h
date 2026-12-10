@@ -7,6 +7,9 @@
 #include <stdio.h>
 
 #include <args.h>
+#include <stdlib.h>
+#include <string.h>
+
 #include "kiso/verify.h"
 
 #if defined(_WIN32)
@@ -144,40 +147,41 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
         return 1;
     }
 
-    // TODO: Dynamic Allocation please
-    char temp[1024];
+    // The longest path is /.kiso/kiso.schema.json
+    const size_t temp_size = strlen(arg) + sizeof("/.kiso/kiso.schema.json");
+    char *temp = malloc(temp_size);
 
-    snprintf(temp, sizeof(temp), "%s/.kiso", arg);
+    snprintf(temp, temp_size, "%s/.kiso", arg);
     if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
         return 1;
     }
 
-    snprintf(temp, sizeof(temp), "%s/src", arg);
+    snprintf(temp, temp_size, "%s/src", arg);
     if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
         return 1;
     }
 
-    snprintf(temp, sizeof(temp), "%s/shaders", arg);
+    snprintf(temp, temp_size, "%s/shaders", arg);
     if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
         return 1;
     }
 
-    snprintf(temp, sizeof(temp), "%s/output", arg);
+    snprintf(temp, temp_size, "%s/output", arg);
     if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
         return 1;
     }
 
-    snprintf(temp, sizeof(temp), "%s/assets", arg);
+    snprintf(temp, temp_size, "%s/assets", arg);
     if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
         return 1;
     }
 
-    snprintf(temp, sizeof(temp), "%s/extern", arg);
+    snprintf(temp, temp_size, "%s/extern", arg);
     if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
         return 1;
     }
 
-    snprintf(temp, sizeof(temp), "%s/.kiso/kiso.d.lua", arg);
+    snprintf(temp, temp_size, "%s/.kiso/kiso.d.lua", arg);
     constexpr char kiso_lua_def_dat[] = {
 #embed ".kiso/kiso.d.lua"
     };
@@ -185,7 +189,7 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
         return 1;
     }
 
-    snprintf(temp, sizeof(temp), "%s/.luarc.json", arg);
+    snprintf(temp, temp_size, "%s/.luarc.json", arg);
     constexpr char luarc_json_dat[] = {
 #embed ".luarc.json"
     };
@@ -193,7 +197,7 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
         return 1;
     }
 
-    snprintf(temp, sizeof(temp), "%s/src/main.lua", arg);
+    snprintf(temp, temp_size, "%s/src/main.lua", arg);
     constexpr char main_dat[] = {
 #embed "example_main.lua"
     };
@@ -201,7 +205,7 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
         return 1;
     }
 
-    snprintf(temp, sizeof(temp), "%s/.kiso/kiso.schema.json", arg);
+    snprintf(temp, temp_size, "%s/.kiso/kiso.schema.json", arg);
     constexpr char kiso_schema_json_dat[] = {
 #embed ".kiso/kiso.schema.json"
     };
@@ -209,7 +213,7 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
         return 1;
     }
 
-    snprintf(temp, sizeof(temp), "%s/kiso.yaml", arg);
+    snprintf(temp, temp_size, "%s/kiso.yaml", arg);
     constexpr char kiso_yaml_dat[] = {
 #embed "kiso.yaml"
         , '\0'
