@@ -5,7 +5,7 @@
 #define PACK_CMD_CALLBACK_H
 
 #include <args.h>
-#include "kiso/pack.h"
+#include "kiso/kaf.h"
 
 #define LOG_VERBOSE(verbose, fmt, ...) \
     if (verbose) { \
@@ -59,7 +59,20 @@ static int PackCmdCallback(char *cmd_name, ArgParser *cmd_parser) {
 
     fclose(project_conf_file);
 
-    const int result = PackProject(path, &project_conf, is_verbose);
+    char *out_path;
+    const size_t out_path_size = strlen(path) + sizeof("/output/") + strlen(project_conf.name) + sizeof(".kiso");
+
+    out_path = malloc(out_path_size);
+    if (out_path == nullptr) {
+        fprintf(stderr, "error: Failed to allocate memory for output path\n");
+        return 1;
+    }
+
+    snprintf(out_path, out_path_size, "%s/output/%s.kiso", path, project_conf.name);
+
+    const int result = PackProject(path, out_path, &project_conf, is_verbose);
+
+    free(out_path);
 
     FreeConfig(&project_conf);
     return result;

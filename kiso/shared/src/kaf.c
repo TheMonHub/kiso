@@ -336,23 +336,11 @@ static int AddArchivePathAndProcessLua(
     return result;
 }
 
-int PackProject(const char *path, const KisoConfig *project_conf, bool is_verbose) {
+int PackProject(const char *path, const char *out_path, const KisoConfig *project_conf, bool is_verbose) {
     int result = 1;
-    struct archive *tar = NULL;
-    char *out_path;
+    struct archive *tar;
     char *temp_path = NULL;
     bool archive_opened = false;
-
-    const size_t out_path_size = strlen(path) + sizeof("/output/") + strlen(project_conf->name) + sizeof(".kiso");
-
-    out_path = malloc(out_path_size);
-    if (out_path == nullptr) {
-        fprintf(stderr, "error: Failed to allocate memory for output path\n");
-        goto cleanup;
-    }
-
-    snprintf(out_path, out_path_size, "%s/output/%s.kiso",
-             path, project_conf->name);
 
     LOG_VERBOSE(is_verbose, "Creating USTAR archive at '%s'", out_path);
 
@@ -457,6 +445,5 @@ cleanup:
         printf("Packed the archive at %s\n", out_path);
     }
 
-    free(out_path);
     return result;
 }

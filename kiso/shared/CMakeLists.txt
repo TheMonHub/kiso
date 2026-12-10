@@ -172,8 +172,7 @@ add_library(KisoShared STATIC
         include/kiso/yaml_conf_parser.h
         src/verify.c
         include/kiso/verify.h
-        src/pack.c
-        include/kiso/pack.h
+        src/kaf.c
         src/common.c
         src/clua.c
         include/kiso/clua.h

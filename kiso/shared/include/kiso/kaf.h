@@ -4,6 +4,8 @@
 #ifndef KAF_H
 #define KAF_H
 
+#include "kiso/yaml_conf_parser.h"
+
 #include <stdint.h>
 
 #define KISO_MAGIC { '\x7f', 'K', 'I', 'S', 'O' }
@@ -23,5 +25,7 @@ typedef struct KisoManifest {
     char entry_point[16 + 1];
     bool is_bytecode;
 } KisoManifest;
+
+int PackProject(const char *path, const char *out_path, const KisoConfig *project_conf, bool is_verbose);
 
 #endif // KAF_H
