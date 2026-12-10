@@ -15,11 +15,26 @@ install(TARGETS KisoCli
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
-target_link_libraries(KisoCli PRIVATE
-        KisoCore
-        args
-        PkgConfig::Shaderc
+if (TERMUX)
+    find_library(AndroidLibM
+          NAMES m
+          PATHS /system/lib
+          REQUIRED
 )
+
+    target_link_libraries(KisoCli PRIVATE
+          KisoCore
+          args
+          PkgConfig::Shaderc
+          ${AndroidLibM}
+)
+else()
+    target_link_libraries(KisoCli PRIVATE
+          KisoCore
+          args
+          PkgConfig::Shaderc
+)
+endif()
 
 target_include_directories(KisoCli PRIVATE
         src

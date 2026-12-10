@@ -119,6 +119,10 @@ set(ENABLE_XATTR OFF CACHE BOOL "" FORCE)
 set(ENABLE_ACL OFF CACHE BOOL "" FORCE)
 set(ENABLE_ICONV OFF CACHE BOOL "" FORCE)
 
+if (TERMUX)
+set(HAVE_CLOSE_RANGE 0 CACHE BOOL "" FORCE)
+endif()
+
 FetchContent_Declare(
         libarchive
         GIT_REPOSITORY https://github.com/libarchive/libarchive.git
