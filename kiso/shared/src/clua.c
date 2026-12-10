@@ -50,20 +50,20 @@ int CompileLuaToBuffer(const char *input_path, char **buffer, size_t *size) {
     *size = 0;
     lua_State *L = luaL_newstate();
     if (!L) {
-        fprintf(stderr, "Error: Failed to create Lua state.\n");
+        fprintf(stderr, "error: Failed to create Lua state.\n");
         return 1;
     }
     luaL_openlibs(L);
 
     if (luaL_loadfile(L, input_path) != 0) {
-        fprintf(stderr, "Compilation Error: %s\n", lua_tostring(L, -1));
+        fprintf(stderr, "compilation error: %s\n", lua_tostring(L, -1));
         lua_close(L);
         return 1;
     }
 
     LuaBuffer output = { 0 };
     if (lua_dump(L, LuaBufferWriter, &output) != 0) {
-        fprintf(stderr, "Dump Error: Failed to generate bytecode for '%s'.\n", input_path);
+        fprintf(stderr, "dump error: Failed to generate bytecode for '%s'.\n", input_path);
         free(output.data);
         lua_close(L);
         return 1;

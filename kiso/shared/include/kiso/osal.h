@@ -1,0 +1,65 @@
+
+#ifndef OSAL_H
+#define OSAL_H
+
+#include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+#ifdef _WIN32
+
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+
+#include <windows.h>
+#include <direct.h>
+#include <objbase.h>
+
+#pragma comment(lib, "ole32.lib")
+
+#define CREATE_DIR(path) (_mkdir(path) == 0)
+
+#else
+
+#include <sys/stat.h>
+
+#define CREATE_DIR(path) (mkdir(path, 0700) == 0)
+
+#endif
+
+typedef enum {
+    kPathNotFound,
+    kPathDirectory,
+    kPathFile,
+    kPathOther
+} KisoPathType;
+
+static KisoPathType GetPathType(const char *path) {
+#ifdef _WIN32
+    DWORD attrs = GetFileAttributesA(path);
+
+    if (attrs == INVALID_FILE_ATTRIBUTES)
+        return kPathNotFound;
+
+    if (attrs & FILE_ATTRIBUTE_DIRECTORY)
+        return kPathDirectory;
+
+    return kPathFile;
+#else
+    struct stat st;
+
+    if (stat(path, &st) != 0)
+        return kPathNotFound;
+
+    if (S_ISDIR(st.st_mode))
+        return kPathDirectory;
+
+    if (S_ISREG(st.st_mode))
+        return kPathFile;
+
+    return kPathOther;
+#endif
+}
+
+#endif // OSAL_H

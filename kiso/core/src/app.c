@@ -158,7 +158,6 @@ static int LuaKisoKill(lua_State *state) {
         luaL_error(state, "Exit code must not be outside the range of %d to %d", INT_MIN, INT_MAX);
     }
     _Exit((int)exit_code);
-    return 0;
 }
 
 void HandleLuaError(lua_State *state) {
@@ -297,6 +296,7 @@ double GetLimitCallbacksRate() {
     return (double)g_limit_callbacks_rate;
 }
 
+// TODO: Remove this
 int RunAppFolder(const char *path, lua_State **out, const int argc, char *argv[]) {
     g_argc = argc;
     g_argv = argv;
@@ -337,8 +337,7 @@ int RunAppFolder(const char *path, lua_State **out, const int argc, char *argv[]
     snprintf(file_to_run, path_allocate_size, "%s/src/%s.lua", path, project_conf.entry_point);
     FreeConfig(&project_conf);
 
-    lua_State *state = nullptr;
-    state = luaL_newstate();
+    lua_State *state = luaL_newstate();
     *out = state;
 
     if (!state) {

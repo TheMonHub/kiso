@@ -10,27 +10,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "kiso/osal.h"
 #include "kiso/verify.h"
-
-#if defined(_WIN32)
-#include <direct.h>
-#include <windows.h>
-
-#define CREATE_DIR(path) _mkdir(path)
-
-static bool DirectoryExists(const char *path) {
-    const DWORD attrs = GetFileAttributesA(path);
-    return attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_DIRECTORY) != 0;
-}
-#else
-#include <sys/stat.h>
-#define CREATE_DIR(path) mkdir(path, 0755)
-
-static bool DirectoryExists(const char *path) {
-    struct stat st;
-    return (stat(path, &st) == 0) && S_ISDIR(st.st_mode);
-}
-#endif
 
 
 static bool KisoCreateDirectory(const char *path, bool dry_run, bool verbose) {
@@ -136,7 +117,8 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
         return 1;
     }
 
-    if (DirectoryExists(arg)) {
+    // TODO: Maybe check if it's empty instead of only that it exists.
+    if (GetPathType(arg) != kPathNotFound) {
         fprintf(stderr, "error: Directory already exists\n");
         return 1;
     }

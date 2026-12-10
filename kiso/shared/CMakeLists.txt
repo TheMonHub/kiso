@@ -176,6 +176,7 @@ add_library(KisoShared STATIC
         src/common.c
         src/clua.c
         include/kiso/clua.h
+        include/kiso/osal.h
 )
 
 target_include_directories(KisoShared PUBLIC

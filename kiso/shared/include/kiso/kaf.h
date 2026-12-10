@@ -27,5 +27,7 @@ typedef struct KisoManifest {
 } KisoManifest;
 
 int PackProject(const char *path, const char *out_path, const KisoConfig *project_conf, bool is_verbose);
+int PackProjectToBuffer(const char *path, char **buffer_out, size_t *buffer_size, const KisoConfig *project_conf, bool is_verbose);
+int UnpackProject(const char *archive_path, const char *out_path);
 
 #endif // KAF_H
