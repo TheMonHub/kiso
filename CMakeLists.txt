@@ -1,11 +1,17 @@
 cmake_minimum_required(VERSION 4.4)
 
+if (DEFINED ENV{TERMUX_VERSION})
+    set(TERMUX ON)
+else()
+    set(TERMUX OFF)
+endif()
+
 set(CMAKE_C_COMPILER clang)
 set(CMAKE_CXX_COMPILER clang++)
 if (TERMUX)
 
 else()
-set(CMAKE_LINKER_TYPE LLD)
+    set(CMAKE_LINKER_TYPE LLD)
 endif()
 
 project(Kiso
