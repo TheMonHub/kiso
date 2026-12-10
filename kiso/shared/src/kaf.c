@@ -264,10 +264,9 @@ static int AddArchivePathAndProcessLua(
                     break;
                 }
 
-                strcat(final_path, "bc");
+                strncat(final_path, "bc", 2);
 
-                if (CompileLuaToBuffer(entry_path, &bytecode,
-                                       &bytecode_size) != 0) {
+                if (CompileLuaToBuffer(entry_path, &bytecode, &bytecode_size) != 0) {
                     fprintf(stderr, "error: Failed to compile Lua file '%s'\n", entry_path);
                     result = 1;
                     break;
@@ -275,7 +274,13 @@ static int AddArchivePathAndProcessLua(
 
                 LOG_VERBOSE(is_verbose, "Compiled %s -> %s", entry_path, final_path);
 
-                archive_entry_set_size(entry, bytecode_size);
+                if (bytecode_size > INT64_MAX) {
+                    fprintf(stderr, "error: Bytecode size is bigger than INT64_MAX\n");
+                    result = 1;
+                    break;
+                }
+
+                archive_entry_set_size(entry, (la_int64_t) bytecode_size);
 
             } else if (strcmp(ext, ".luabc") == 0) {
                 is_lua = false;
@@ -310,7 +315,7 @@ static int AddArchivePathAndProcessLua(
             free(bytecode);
         } else if (!is_directory) {
             char buffer[8192];
-            ssize_t bytes_read;
+            size_t bytes_read;
             FILE *fp = fopen(entry_path, "rb");
             if (fp == nullptr) {
                 fprintf(stderr, "error: Cannot open '%s'\n", entry_path);
@@ -323,6 +328,16 @@ static int AddArchivePathAndProcessLua(
                             archive_error_string(tar));
                     result = 1;
                     break;
+                }
+                if (bytes_read < sizeof(buffer)) {
+                    if (ferror(fp)) {
+                        fprintf(stderr, "error: Failed to read file\n");
+                        result = 1;
+                        break;
+                    }
+                    if (feof(fp)) {
+                        break;
+                    }
                 }
             }
             fclose(fp);
@@ -597,35 +612,33 @@ cleanup:
     return result;
 }
 
-static int CopyArchiveData(struct archive *ar, struct archive *disk)
-{
+static int CopyArchiveData(struct archive *ar, struct archive *disk) {
     const void *buffer;
     size_t size;
     la_int64_t offset;
 
     while (true) {
-        int result = archive_read_data_block(
+        const int read_result = archive_read_data_block(
             ar, &buffer, &size, &offset
         );
 
-        if (result == ARCHIVE_EOF) {
+        if (read_result == ARCHIVE_EOF) {
             return ARCHIVE_OK;
         }
 
-        if (result != ARCHIVE_OK) {
-            return result;
+        if (read_result != ARCHIVE_OK) {
+            return read_result;
         }
 
-        result = archive_write_data_block(
+        const la_ssize_t write_result = archive_write_data_block(
             disk, buffer, size, offset
         );
 
-        if (result != ARCHIVE_OK) {
-            return result;
+        if (write_result != ARCHIVE_OK) {
+            return ARCHIVE_FATAL;
         }
     }
 }
-
 
 // TODO: In order to unpack the KAF we should use VFS instead of unpacking to a temporary folder to prevent people from
 // Messing with the stuff. We should implement Virtual File System and then patch our Lua to be able to access to assets
