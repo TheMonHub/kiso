@@ -145,7 +145,7 @@ FetchContent_Declare(
 
         PATCH_COMMAND
         bash -c
-        "git apply --check '${CMAKE_SOURCE_DIR}/libyaml-no-install.patch' &&
+        "git apply --check '${CMAKE_CURRENT_SOURCE_DIR}/libyaml-no-install.patch' &&
          git apply '${CMAKE_CURRENT_SOURCE_DIR}/libyaml-no-install.patch' ||
          git apply --reverse --check '${CMAKE_SOURCE_DIR}/libyaml-no-install.patch'"
 )
