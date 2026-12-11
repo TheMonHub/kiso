@@ -13,7 +13,7 @@ The file must contain a directory named `code` which contains the Lua
 code of the application. The file should have the original filename
 and path relative to the project of the Lua source file usable by
 the written Lua code and must have the `.lua` extension. If the
-is_bytecode is true, the file must have the `.luac` extension and
+is_bytecode is true, the file must have the `.luabc` extension and
  be a Lua bytecode file.
 
 The file must contain a directory named `data` which contains the
