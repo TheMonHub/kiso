@@ -188,7 +188,7 @@ static int AddArchivePathRecursive(mz_zip_archive *zip, const char *archive_path
             }
 
             final_path = new_path;
-            strcat(final_path, "bc");
+            strncat(final_path, "bc", 2);
 
         } else if (strcmp(ext, ".luabc") != 0) {
             fprintf(stderr, "error: Unsupported file extension in '%s'\n", disk_path);
