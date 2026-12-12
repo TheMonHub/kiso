@@ -13,14 +13,13 @@
 #include "kiso/osal.h"
 #include "kiso/verify.h"
 
-
 static bool KisoCreateDirectory(const char *path, bool dry_run, bool verbose) {
     if (dry_run) {
         printf("[DRY RUN] Create directory: %s\n", path);
         return true;
     }
 
-    if (CREATE_DIR(path)) {
+    if (!CREATE_DIR(path)) {
         perror(path);
         return false;
     }
