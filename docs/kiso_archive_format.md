@@ -5,9 +5,8 @@ KISO Archive Format (.kiso) or simply KAF bundles a KISO application
 into a single file which then can be distributed and run on any
 system provided that the system has KISO runtime support.
 
-KAF uses the tar format to archive the data. The file must not be
-compressed in a way that prevents the KISO runtime from extracting it
-directly. File permission must be discarded.
+KAF uses the ZIP format to archive the data. File permission must be
+discarded.
 
 The file must contain a directory named `code` which contains the Lua
 code of the application. The file should have the original filename

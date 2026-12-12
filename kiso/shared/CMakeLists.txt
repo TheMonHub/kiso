@@ -2,22 +2,23 @@
 # GLFW
 # --------------------------------------------------
 
-include(FetchContent)
-
-set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
-set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-set(GLFW_INSTALL OFF CACHE BOOL "" FORCE)
-if(TERMUX)
-    set(HAVE_MEMFD_CREATE OFF CACHE BOOL "" FORCE)
-endif()
-
-FetchContent_Declare(
-        glfw
-        GIT_REPOSITORY https://github.com/glfw/glfw.git
-        GIT_TAG        3.4
-)
-FetchContent_MakeAvailable(glfw)
+# TODO: Separate GLFW into its own kiso/window component
+#include(FetchContent)
+#
+#set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
+#set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+#set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+#set(GLFW_INSTALL OFF CACHE BOOL "" FORCE)
+#if(TERMUX)
+#    set(HAVE_MEMFD_CREATE OFF CACHE BOOL "" FORCE)
+#endif()
+#
+#FetchContent_Declare(
+#        glfw
+#        GIT_REPOSITORY https://github.com/glfw/glfw.git
+#        GIT_TAG        3.4
+#)
+#FetchContent_MakeAvailable(glfw)
 
 # --------------------------------------------------
 # LuaJIT
@@ -62,7 +63,9 @@ file(MAKE_DIRECTORY "${LUAJIT_SRC_DIR}/src")
 set_target_properties(luajit PROPERTIES
         IMPORTED_LOCATION "${LUAJIT_LIB}"
         INTERFACE_INCLUDE_DIRECTORIES "${LUAJIT_SRC_DIR}/src"
+        INTERFACE_LINK_LIBRARIES m
 )
+
 add_dependencies(luajit luajit_ext)
 
 set(LuaJIT_VERSION "2.1")
@@ -82,56 +85,19 @@ message(STATUS "LuaJIT version: ${LuaJIT_VERSION}")
 message(STATUS "LuaJIT timestamp: ${LuaJIT_TIMESTAMP}")
 
 # --------------------------------------------------
-# LibArchive
+# Miniz
 # --------------------------------------------------
 
-set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
-set(ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
-
-set(ENABLE_TAR OFF CACHE BOOL "" FORCE)
-set(ENABLE_CPIO OFF CACHE BOOL "" FORCE)
-set(ENABLE_CAT OFF CACHE BOOL "" FORCE)
-set(ENABLE_UNZIP OFF CACHE BOOL "" FORCE)
-
-set(ENABLE_TEST OFF CACHE BOOL "" FORCE)
-set(ENABLE_COVERAGE OFF CACHE BOOL "" FORCE)
-set(ENABLE_CLANG_TIDY OFF CACHE BOOL "" FORCE)
-
-set(ENABLE_ZLIB OFF CACHE BOOL "" FORCE)
-set(ENABLE_BZip2 OFF CACHE BOOL "" FORCE)
-set(ENABLE_LZMA OFF CACHE BOOL "" FORCE)
-set(ENABLE_LZ4 OFF CACHE BOOL "" FORCE)
-set(ENABLE_LZO OFF CACHE BOOL "" FORCE)
-set(ENABLE_ZSTD OFF CACHE BOOL "" FORCE)
-
-set(ENABLE_OPENSSL OFF CACHE BOOL "" FORCE)
-set(ENABLE_MBEDTLS OFF CACHE BOOL "" FORCE)
-set(ENABLE_NETTLE OFF CACHE BOOL "" FORCE)
-set(ENABLE_LIBB2 OFF CACHE BOOL "" FORCE)
-set(ENABLE_MD OFF CACHE BOOL "" FORCE)
-set(ENABLE_CNG OFF CACHE BOOL "" FORCE)
-
-set(ENABLE_LIBXML2 OFF CACHE BOOL "" FORCE)
-set(ENABLE_BSDXML OFF CACHE BOOL "" FORCE)
-set(ENABLE_EXPAT OFF CACHE BOOL "" FORCE)
-set(ENABLE_WIN32_XMLLITE OFF CACHE BOOL "" FORCE)
-
-set(ENABLE_PCREPOSIX OFF CACHE BOOL "" FORCE)
-set(ENABLE_PCRE2POSIX OFF CACHE BOOL "" FORCE)
-set(ENABLE_XATTR OFF CACHE BOOL "" FORCE)
-set(ENABLE_ACL OFF CACHE BOOL "" FORCE)
-set(ENABLE_ICONV OFF CACHE BOOL "" FORCE)
-
-if (TERMUX)
-set(HAVE_CLOSE_RANGE 0 CACHE BOOL "" FORCE)
-endif()
+include(FetchContent)
 
 FetchContent_Declare(
-        libarchive
-        GIT_REPOSITORY https://github.com/libarchive/libarchive.git
-        GIT_TAG        v3.8.11
+        miniz
+        GIT_REPOSITORY https://github.com/richgel999/miniz.git
+        GIT_TAG        3.1.2
+        GIT_SHALLOW    TRUE
 )
-FetchContent_MakeAvailable(libarchive)
+
+FetchContent_MakeAvailable(miniz)
 
 # --------------------------------------------------
 # LibYAML
@@ -157,10 +123,10 @@ FetchContent_MakeAvailable(libyaml)
 # --------------------------------------------------
 
 add_library(KisoShared STATIC
-        src/glfw/glfw_callbacks.c
-        include/kiso/glfw/glfw_callbacks.h
+        # src/glfw/glfw_callbacks.c
+        # include/kiso/glfw/glfw_callbacks.h
         include/kiso/common.h
-        include/kiso/graphics_api.h
+        # include/kiso/graphics_api.h
         include/kiso/version.h
         src/error.c
         include/kiso/error.h
@@ -184,7 +150,7 @@ target_include_directories(KisoShared PUBLIC
 )
 
 target_link_libraries(KisoShared PUBLIC
-        archive_static
+        miniz
         luajit
         yaml
         glfw

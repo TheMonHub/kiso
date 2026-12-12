@@ -10,7 +10,6 @@ if (WIN32)
 
     set(TINYCTHREAD_DISABLE_TESTS ON CACHE BOOL "Disable TinyCThread unit tests" FORCE)
     set(TINYCTHREAD_INSTALL OFF CACHE BOOL "Install a static library for TinyCThread" FORCE)
-    set(CMAKE_POLICY_VERSION_MINIMUM 3.10)
 
     FetchContent_MakeAvailable(tinycthread)
 

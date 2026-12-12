@@ -22,9 +22,9 @@ This software uses the LuaJIT scripting language
 (https://luajit.org/), which is distributed under the
 MIT license.
 
-This software uses libarchive for its packaging system
-(https://github.com/libarchive/libarchive/), which the
-license can be viewed from its source.
+This software uses Miniz for its packaging system
+(https://github.com/richgel999/miniz/), which is
+distributed under the MIT license.
 
 MIT license: https://opensource.org/license/mit
 zlib license: https://opensource.org/license/zlib
