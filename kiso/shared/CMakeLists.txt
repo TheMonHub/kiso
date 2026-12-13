@@ -116,6 +116,7 @@ FetchContent_Declare(
          git apply --reverse --check '${CMAKE_SOURCE_DIR}/libyaml-no-install.patch'"
 )
 
+set(BUILD_TESTING OFF)
 FetchContent_MakeAvailable(libyaml)
 
 # --------------------------------------------------
