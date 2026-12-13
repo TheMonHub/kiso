@@ -230,6 +230,105 @@ static int AddArchivePathRecursive(mz_zip_archive *zip, const char *archive_path
     return result;
 }
 
+static int ValidateSourceDirectory(const char *disk_path) {
+    DIR *dir = opendir(disk_path);
+
+    if (dir == nullptr) {
+        fprintf(stderr,
+                "error: Cannot open source directory '%s': %s\n",
+                disk_path, strerror(errno));
+        return 1;
+    }
+
+    struct dirent *item;
+    int result = 0;
+    while ((item = readdir(dir)) != nullptr) {
+        if (strcmp(item->d_name, ".") == 0 ||
+            strcmp(item->d_name, "..") == 0) {
+            continue;
+        }
+
+        char *child_path = JoinPath(disk_path, item->d_name);
+        if (child_path == nullptr) {
+            fprintf(stderr, "error: Failed to allocate path\n");
+            result = 1;
+            break;
+        }
+
+        struct stat st;
+        if (lstat(child_path, &st) != 0) {
+            fprintf(stderr,
+                    "error: Cannot access '%s': %s\n",
+                    child_path, strerror(errno));
+            free(child_path);
+            result = 1;
+            break;
+        }
+
+        if (S_ISLNK(st.st_mode) || !S_ISDIR(st.st_mode)) {
+            free(child_path);
+            continue;
+        }
+
+        result = ValidateSourceDirectory(child_path);
+        free(child_path);
+        if (result != 0) {
+            break;
+        }
+    }
+
+    closedir(dir);
+    if (result != 0) {
+        return result;
+    }
+
+    dir = opendir(disk_path);
+    if (dir == nullptr) {
+        return 1;
+    }
+
+    while ((item = readdir(dir)) != nullptr) {
+        const size_t len = strlen(item->d_name);
+        if (len <= 4 ||
+            strcmp(item->d_name + len - 4, ".lua") != 0) {
+            continue;
+        }
+        char *bytecode_name = malloc(len + 3);
+        if (bytecode_name == nullptr) {
+            result = 1;
+            break;
+        }
+        memcpy(bytecode_name, item->d_name, len - 4);
+        memcpy(bytecode_name + len - 4, ".luabc", 7);
+
+        char *bytecode_path = JoinPath(disk_path, bytecode_name);
+        if (bytecode_path == nullptr) {
+            free(bytecode_name);
+            result = 1;
+            break;
+        }
+
+        struct stat st;
+        if (lstat(bytecode_path, &st) == 0 &&
+            S_ISREG(st.st_mode)) {
+            fprintf(stderr,
+                    "error: Conflicting Lua source and bytecode files:\n"
+                    "       '%s'\n"
+                    "       '%s'\n",
+                    item->d_name, bytecode_name);
+            result = 1;
+        }
+
+        free(bytecode_name);
+        free(bytecode_path);
+
+        if (result != 0) {
+            break;
+        }
+    }
+    closedir(dir);
+    return result;
+}
 
 static int AddProjectToArchive(mz_zip_archive *zip, const char *path, const KisoConfig *project_conf, bool is_verbose) {
     int result = 1;
@@ -263,6 +362,11 @@ static int AddProjectToArchive(mz_zip_archive *zip, const char *path, const Kiso
     }
 
     if (project_conf->is_bytecode) {
+        if (ValidateSourceDirectory(temp_path) != 0) {
+            fprintf(stderr,
+                    "error: Source code validation failed\n");
+            goto cleanup;
+        }
         if (AddArchivePathRecursive(zip, "code", temp_path, true, is_verbose) != 0) {
             goto cleanup;
         }
