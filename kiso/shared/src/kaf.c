@@ -344,7 +344,7 @@ static int AddProjectToArchive(mz_zip_archive *zip, const char *path, const Kiso
     }
 
     free(temp_path);
-    temp_path = JoinPath(path, "extern");
+    temp_path = JoinPath(path, "lua_modules");
 
     if (temp_path == nullptr) {
         goto cleanup;

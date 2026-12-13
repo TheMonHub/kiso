@@ -128,8 +128,8 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
         return 1;
     }
 
-    // The longest path is /.kiso/kiso.schema.json
-    const size_t temp_size = strlen(arg) + sizeof("/.kiso/kiso.schema.json");
+    // The longest path is /.luarocks/default-lua-version.lua
+    const size_t temp_size = strlen(arg) + sizeof("/.luarocks/default-lua-version.lua");
     char *temp = malloc(temp_size);
 
     snprintf(temp, temp_size, "%s/.kiso", arg);
@@ -157,7 +157,12 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
         return 1;
     }
 
-    snprintf(temp, temp_size, "%s/extern", arg);
+    snprintf(temp, temp_size, "%s/.luarocks", arg);
+    if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
+        return 1;
+    }
+
+    snprintf(temp, temp_size, "%s/lua_modules", arg);
     if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
         return 1;
     }
@@ -191,6 +196,14 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
 #embed ".kiso/kiso.schema.json"
     };
     if (!KisoCreateFile(temp, kiso_schema_json_dat, sizeof(kiso_schema_json_dat), is_dry_run, is_verbose)) {
+        return 1;
+    }
+
+    snprintf(temp, temp_size, "%s/.luarocks/default-lua-version.lua", arg);
+    constexpr char luarocks_default_lua_ver_dat[] = {
+#embed ".luarocks/default-lua-version.lua"
+    };
+    if (!KisoCreateFile(temp, luarocks_default_lua_ver_dat, sizeof(luarocks_default_lua_ver_dat), is_dry_run, is_verbose)) {
         return 1;
     }
 
