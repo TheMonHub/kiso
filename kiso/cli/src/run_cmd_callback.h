@@ -69,10 +69,11 @@ static int RunCmdCallback(char *cmd_name, ArgParser *cmd_parser) {
             }
             const int status = RunApplication(nullptr, args_i > 0 ? args_i - 1 : 0, args_i > 0 ? ap_get_args(cmd_parser) + 1 : nullptr);
             mz_zip_reader_end(&kaf);
-            return status;        case kPathNotFound:
+            return status;
+}
+            case kPathNotFound:
             fprintf(stderr, "error: Path '%s' does not exist\n", path);
             return 1;
-}
         case kPathOther:
         default:
             fprintf(stderr, "error: '%s' is not a valid directory or file\n", path);
