@@ -47,7 +47,10 @@ static int RunCmdCallback(char *cmd_name, ArgParser *cmd_parser) {
 
             char *buffer;
             size_t buffer_size;
-            PackProjectToBuffer(path, &buffer, &buffer_size, &project_conf, false);
+            const int pack_result = PackProjectToBuffer(path, &buffer, &buffer_size, &project_conf, false);
+            if (pack_result != 0) {
+                return 1;
+            }
 
             FreeConfig(&project_conf);
 
@@ -56,7 +59,7 @@ static int RunCmdCallback(char *cmd_name, ArgParser *cmd_parser) {
                 fprintf(stderr, "Failed to read KAF: %s\n", mz_zip_get_error_string(mz_zip_get_last_error(&kaf)));
                 return -1;
             }
-            const int status = RunApplication(nullptr, args_i > 0 ? args_i - 1 : 0, args_i > 0 ? ap_get_args(cmd_parser) + 1 : nullptr);
+            const int status = RunApplication(&kaf, args_i > 0 ? args_i - 1 : 0, args_i > 0 ? ap_get_args(cmd_parser) + 1 : nullptr);
             mz_zip_reader_end(&kaf);
             return status;
 }
@@ -67,7 +70,7 @@ static int RunCmdCallback(char *cmd_name, ArgParser *cmd_parser) {
                 fprintf(stderr, "error: Failed to read KAF: %s\n", mz_zip_get_error_string(mz_zip_get_last_error(&kaf)));
                 return 1;
             }
-            const int status = RunApplication(nullptr, args_i > 0 ? args_i - 1 : 0, args_i > 0 ? ap_get_args(cmd_parser) + 1 : nullptr);
+            const int status = RunApplication(&kaf, args_i > 0 ? args_i - 1 : 0, args_i > 0 ? ap_get_args(cmd_parser) + 1 : nullptr);
             mz_zip_reader_end(&kaf);
             return status;
 }
