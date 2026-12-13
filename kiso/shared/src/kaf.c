@@ -144,7 +144,7 @@ static int AddArchivePathRecursive(mz_zip_archive *zip, const char *archive_path
     if (is_code_dir) {
         char *ext = strrchr(final_path, '.');
 
-        if (ext == nullptr || (strcmp(ext, ".lua") != 0 && strcmp(ext, ".luabc") != 0)) {
+        if (ext == nullptr || (strcmp(ext, ".lua") != 0 && strcmp(ext, ".luac") != 0)) {
             fprintf(stderr, "error: Unsupported file extension in '%s'\n", disk_path);
             free(final_path);
             return 1;
@@ -253,7 +253,7 @@ static int ValidateSourceDirectory(const char *disk_path) {
             break;
         }
         memcpy(bytecode_name, item->d_name, len - 4);
-        memcpy(bytecode_name + len - 4, ".luabc", 7);
+        memcpy(bytecode_name + len - 4, ".luac", 7);
 
         char *bytecode_path = JoinPath(disk_path, bytecode_name);
         if (bytecode_path == nullptr) {
