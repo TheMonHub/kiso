@@ -267,7 +267,7 @@ static int AddProjectToArchive(mz_zip_archive *zip, const char *path, const Kiso
             goto cleanup;
         }
     } else {
-        if (AddArchivePathRecursive(zip, "data", temp_path, false, is_verbose) != 0) {
+        if (AddArchivePathRecursive(zip, "code", temp_path, false, is_verbose) != 0) {
             goto cleanup;
         }
     }
