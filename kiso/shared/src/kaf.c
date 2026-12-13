@@ -350,7 +350,8 @@ static int AddProjectToArchive(mz_zip_archive *zip, const char *path, const Kiso
         goto cleanup;
     }
 
-    if (AddArchivePathRecursive(zip, "extern", temp_path, false, is_verbose) != 0) {
+    // TODO: Strip bin and lib/luarocks/rocks-5.1/ from lib when packing as these are not needed
+    if (AddArchivePathRecursive(zip, "lib", temp_path, false, is_verbose) != 0) {
         goto cleanup;
     }
 
