@@ -36,6 +36,7 @@ set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_MINSIZEREL ON)
 add_link_options(
         $<$<CONFIG:Release,MinSizeRel>:-Wl,--gc-sections>
         $<$<CONFIG:Release,MinSizeRel>:-s>
+        "LINKER:--export-dynamic"
 )
 
 find_package(PkgConfig REQUIRED)

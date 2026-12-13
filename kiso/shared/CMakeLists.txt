@@ -153,7 +153,7 @@ target_link_libraries(KisoShared PUBLIC
         miniz
         luajit
         yaml
-        glfw
+        # glfw
         logger-c
 )
 
