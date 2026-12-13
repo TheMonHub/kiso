@@ -15,7 +15,7 @@ endif()
 
 project(Kiso
         VERSION 0.1.0
-        DESCRIPTION "A desktop framework you can use to make all sorts of software in lua, from games to tools."
+        DESCRIPTION "An application framework you can use to make all sorts of software in lua, from games to tools."
         HOMEPAGE_URL https://github.com/TheMonHub/kiso
         LANGUAGES C
 )
