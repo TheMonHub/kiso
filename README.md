@@ -11,7 +11,7 @@ KISO is a framework written in C23, which you can use to create
 applications, games, and more for a desktop platform. It uses LuaJIT
 as its scripting language.
 
-KISO supports running on Windows, Linux, and in the future, macOS.
+KISO supports running on Windows, Linux, and in the future, MacOS.
 Currently, KISO doesn't support macOS. Contributions are welcome.
 
 Building
