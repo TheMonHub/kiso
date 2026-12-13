@@ -1,6 +1,3 @@
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(Shaderc REQUIRED IMPORTED_TARGET shaderc_combined)
-
 add_executable(KisoCli
         src/main.c
         src/new_cmd_callback.h
@@ -25,14 +22,12 @@ if (TERMUX)
     target_link_libraries(KisoCli PRIVATE
           KisoCore
           args
-          PkgConfig::Shaderc
           ${AndroidLibM}
 )
 else()
     target_link_libraries(KisoCli PRIVATE
           KisoCore
           args
-          PkgConfig::Shaderc
 )
 endif()
 
