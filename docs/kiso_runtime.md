@@ -1,6 +1,8 @@
 KISO Runtime
 ------------
 
+OUTDATED
+
 This document describes the environment in which KISO applications
 run on. This document assumes the KISO runtime is running a KAF file.
 Most of these are only documented if it is not written or documented
