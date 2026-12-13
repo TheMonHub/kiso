@@ -7,6 +7,9 @@
 #include <string.h>
 #include <limits.h>
 #include <signal.h>
+
+#include "kiso/kaf.h"
+
 #if defined(_WIN32)
 #include <tinycthread.h>
 #else
@@ -296,55 +299,7 @@ double GetLimitCallbacksRate() {
     return (double)g_limit_callbacks_rate;
 }
 
-// TODO: Remove this
-int RunAppFolder(const char *path, lua_State **out, const int argc, char *argv[]) {
-    g_argc = argc;
-    g_argv = argv;
-
-    const size_t temp_str_size = strlen(path) + 11; // "/kiso.yaml\0" = 11 bytes
-    char *temp_str = malloc(temp_str_size);
-    if (temp_str == nullptr) {
-        fprintf(stderr, "error: Failed to allocate memory for path\n");
-        return 1;
-    }
-    snprintf(temp_str, temp_str_size, "%s/kiso.yaml", path);
-    FILE *project_conf_file = fopen(temp_str, "r");
-    if (project_conf_file == nullptr) {
-        fprintf(stderr, "error: Failed to open project configuration file\n");
-        free(temp_str);
-        return 1;
-    }
-    free(temp_str);
-    KisoConfig project_conf = { 0 };
-    if (!parse_yaml_config(project_conf_file, &project_conf)) {
-        fprintf(stderr, "error: Failed to parse kiso.yaml\n");
-        fclose(project_conf_file);
-        return 1;
-    }
-    fclose(project_conf_file);
-
-    // "/src/" = 5 bytes
-    // + 16
-    // + ".lua\0" = 5 bytes
-    const size_t path_len = strlen(path);
-    const size_t path_allocate_size = path_len + 5 + strlen(project_conf.entry_point) + 5;
-    char *file_to_run = malloc(path_allocate_size);
-    if (file_to_run == nullptr) {
-        log_error("Failed to allocate memory for file path");
-        FreeConfig(&project_conf);
-        return 1;
-    }
-    snprintf(file_to_run, path_allocate_size, "%s/src/%s.lua", path, project_conf.entry_point);
-    FreeConfig(&project_conf);
-
-    lua_State *state = luaL_newstate();
-    *out = state;
-
-    if (!state) {
-        log_error("Failed to create Lua state");
-        free(file_to_run);
-        return 1;
-    }
+static int SetupAppEnvironment(lua_State *state) {
     luaL_openlibs(state);
 
     lua_newtable(state);
@@ -376,24 +331,6 @@ int RunAppFolder(const char *path, lua_State **out, const int argc, char *argv[]
     lua_pushcfunction(state, LuaKisoKill);
     lua_setfield(state, -2, "kill");
 
-    // "/extern\0" = 8 bytes
-    const size_t extern_path_len = path_len + 8;
-    char *extern_path = malloc(extern_path_len);
-    if (extern_path == nullptr) {
-        log_error("Insufficient memory for external dependencies path");
-        free(file_to_run);
-        return 1;
-    }
-    snprintf(extern_path, extern_path_len, "%s/extern", path);
-
-    char *abs_extern_path = GetAbsolutePath(path);
-
-    lua_pushstring(state, abs_extern_path);
-    lua_setfield(state, -2, "externPath");
-
-    free(extern_path);
-    free(abs_extern_path);
-
     lua_setglobal(state, "kiso");
 
     static char bootLua[] = {
@@ -402,33 +339,78 @@ int RunAppFolder(const char *path, lua_State **out, const int argc, char *argv[]
 
     if (luaL_loadbufferx(state, bootLua, sizeof(bootLua), "=kiso_boot", "b")) {
         log_fatal("Failed to load built in boot script");
-        free(file_to_run);
         return -1;
     }
 
     if (lua_pcall(state, 0, 0, 0) != LUA_OK) {
         log_fatal("Failed to execute built in boot script: %s", lua_tostring(state, -1));
-
-        free(file_to_run);
         return -1;
     }
+    return 0;
+}
 
-    if (signal(SIGINT, HandleSigIntTerm) == SIG_ERR) {
-        free(file_to_run);
+int RunApplication(mz_zip_archive *kaf, const int argc, char *argv[]) {
+    g_argc = argc;
+    g_argv = argv;
+
+    size_t manifest_size = 0;
+    void *manifest_data = mz_zip_reader_extract_file_to_heap(kaf, "manifest", &manifest_size, 0);
+    if (manifest_data == nullptr) {
         return -2;
     }
-    if (signal(SIGTERM, HandleSigIntTerm) == SIG_ERR) {
-        free(file_to_run);
-        return -2;
+    if (manifest_size != sizeof(KisoManifest)) {
+        mz_free(manifest_data);
+        return -3;
     }
 
-    if (luaL_dofile(state, file_to_run) != LUA_OK) {
+    const auto manifest = (KisoManifest*) manifest_data;
+    if (VerifyEntryPoint(manifest->entry_point) == false) {
+        mz_free(manifest_data);
+        return -4;
+    }
+
+    char *entry_point = strdup(manifest->entry_point);
+
+    if (manifest->is_bytecode == true && strncmp(manifest->luajit_timestamp, LUAJIT_TIMESTAMP, sizeof(LUAJIT_TIMESTAMP))) {
+        mz_free(manifest_data);
+        return -5;
+    }
+    mz_free(manifest_data);
+
+    char entry_name[sizeof("@code/") + KISO_ENTRY_SIZE] = {};
+    snprintf(entry_name, sizeof(entry_name), "@code/%s", entry_point);
+    free(entry_point);
+
+    const char *entry_path = entry_name + 1;
+
+    size_t entry_size = 0;
+    void *entry_data = mz_zip_reader_extract_file_to_heap(kaf, entry_path, &entry_size, 0);
+    if (manifest_data == nullptr) {
+        return -6;
+    }
+
+    lua_State *state = luaL_newstate();
+
+    if (!state) {
+        log_error("Failed to create Lua state");
+        mz_free(entry_data);
+        return 1;
+    }
+
+    SetupAppEnvironment(state);
+
+    if (luaL_loadbuffer(state, entry_data, entry_size, entry_name) != 0) {
+        log_fatal("Failed to load built in entry point: %s", lua_tostring(state, -1));
+        lua_pop(state, 1);
+        lua_close(state);
+        return -7;
+    }
+    free(entry_data);
+
+    if (lua_pcall(state, 0, 0, 0) != LUA_OK) {
         HandleLuaError(state);
-        free(file_to_run);
         return GetCurrentExitCode();
     }
-
-    free(file_to_run);
 
     double previous_time = GetMonotonicTime();
 
@@ -455,5 +437,5 @@ int RunAppFolder(const char *path, lua_State **out, const int argc, char *argv[]
         (void)thrd_sleep(&ts, NULL);
     }
 
-    return 0;
+    return GetCurrentExitCode();
 }

@@ -76,6 +76,10 @@ static bool parse_yaml_config(FILE *yaml, KisoConfig *cfg) {
                 fprintf(stderr, "error: 'entry_point' must be a string between 1 and 16 chars.\n");
                 goto cleanup;
             }
+            if (!VerifyEntryPoint((const char *)v->data.scalar.value)) {
+                fprintf(stderr, "error: 'entry_point' must be a valid character.\n");
+                goto cleanup;
+            }
             free(cfg->entry_point);
             cfg->entry_point = strdup((const char *)v->data.scalar.value);
         } else if (strcmp(key_str, "compile_bytecode") == 0) {

@@ -6,5 +6,6 @@
 
 char *TrimView(char *str);
 bool VerifyName(const char *arg);
+bool VerifyEntryPoint(const char *arg);
 
 #endif // VERIFY_H

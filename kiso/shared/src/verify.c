@@ -54,10 +54,33 @@ bool VerifyName(const char *arg) {
                     " _-.'()&+") != arg_len) {
         fprintf(stderr, "error: Invalid argument\n");
         return false;
-                    }
+    }
 
-    // Name with only spaces
     if (strspn(arg, " ") == arg_len) {
+        fprintf(stderr, "error: Invalid argument\n");
+        return false;
+    }
+
+    return true;
+}
+
+bool VerifyEntryPoint(const char *arg) {
+    const size_t arg_len = strlen(arg);
+
+    if (arg_len == 0) {
+        fprintf(stderr, "error: Invalid argument\n");
+        return false;
+    }
+
+    if (arg_len > 64) {
+        fprintf(stderr, "error: Argument too long\n");
+        return false;
+    }
+
+    if (strspn(arg,
+               "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+               "abcdefghijklmnopqrstuvwxyz"
+               "0123456789") != arg_len) {
         fprintf(stderr, "error: Invalid argument\n");
         return false;
     }

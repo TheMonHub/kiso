@@ -7,7 +7,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
-#include <stdint.h>
 #include <sys/stat.h>
 #include <dirent.h>
 
@@ -31,25 +30,6 @@
 
 #define PrintZipError(message, zip) \
     fprintf(stderr, "error: %s: %s\n", message, mz_zip_get_error_string(mz_zip_get_last_error(zip)))
-
-static char *JoinPath(const char *a, const char *b) {
-    const size_t a_len = strlen(a);
-    const size_t b_len = strlen(b);
-
-    if (a_len > SIZE_MAX - b_len - 2) {
-        return nullptr;
-    }
-
-    char *result = malloc(a_len + b_len + 2);
-
-    if (result == nullptr) {
-        return nullptr;
-    }
-
-    snprintf(result, a_len + b_len + 2, "%s/%s", a, b);
-
-    return result;
-}
 
 static int AddArchiveBuffer(mz_zip_archive *zip, const char *path, const void *buffer, size_t size, bool is_verbose) {
     LOG_VERBOSE(is_verbose, "Adding buffer entry '%s' (%zu bytes)", path, size);
@@ -88,7 +68,7 @@ static int AddDirectoryEntry(mz_zip_archive *zip, const char *archive_path, bool
 }
 
 
-static int AddArchivePathRecursive(mz_zip_archive *zip, const char *archive_path, const char *disk_path, bool process_lua, bool is_verbose) {
+static int AddArchivePathRecursive(mz_zip_archive *zip, const char *archive_path, const char *disk_path, bool process_lua, bool is_code_dir, bool is_verbose) {
     struct stat st;
 
     if (lstat(disk_path, &st) != 0) {
@@ -134,7 +114,7 @@ static int AddArchivePathRecursive(mz_zip_archive *zip, const char *archive_path
                 break;
             }
 
-            result = AddArchivePathRecursive(zip, child_archive_path, child_disk_path, process_lua, is_verbose);
+            result = AddArchivePathRecursive(zip, child_archive_path, child_disk_path, process_lua, is_code_dir, is_verbose);
 
             free(child_disk_path);
             free(child_archive_path);
@@ -161,47 +141,23 @@ static int AddArchivePathRecursive(mz_zip_archive *zip, const char *archive_path
 
     bool is_lua = false;
 
-    if (process_lua) {
-        const char *ext = strrchr(final_path, '.');
+    if (is_code_dir) {
+        char *ext = strrchr(final_path, '.');
 
-        if (ext == nullptr) {
-            fprintf(stderr, "error: File '%s' has no extension\n", disk_path);
-            free(final_path);
-            return 1;
-        }
-
-        if (strcmp(ext, ".lua") == 0) {
-            is_lua = true;
-            const size_t len = strlen(final_path);
-
-            if (len > SIZE_MAX - 3) {
-                fprintf(stderr, "error: Archive path too long\n");
-                free(final_path);
-                return 1;
-            }
-
-            char *new_path = realloc(final_path, len + 3);
-
-            if (new_path == nullptr) {
-                free(final_path);
-                return 1;
-            }
-
-            final_path = new_path;
-            strncat(final_path, "bc", 2);
-
-        } else if (strcmp(ext, ".luabc") != 0) {
+        if (ext == nullptr || (strcmp(ext, ".lua") != 0 && strcmp(ext, ".luabc") != 0)) {
             fprintf(stderr, "error: Unsupported file extension in '%s'\n", disk_path);
             free(final_path);
             return 1;
         }
+        is_lua = strcmp(ext, ".lua") == 0;
+        *ext = '\0';
     }
 
     LOG_VERBOSE(is_verbose, "Adding '%s' -> '%s' (%lld bytes)", disk_path, final_path, (long long)st.st_size);
 
     int result = 0;
 
-    if (is_lua) {
+    if (is_lua && process_lua) {
         char *bytecode = nullptr;
         size_t bytecode_size = 0;
 
@@ -216,9 +172,7 @@ static int AddArchivePathRecursive(mz_zip_archive *zip, const char *archive_path
         if (AddArchiveBuffer(zip, final_path, bytecode, bytecode_size, is_verbose) != 0) {
             result = 1;
         }
-
         free(bytecode);
-
     } else {
         if (!mz_zip_writer_add_file(zip, final_path, disk_path, nullptr, 0, MZ_NO_COMPRESSION)) {
             PrintZipError("Failed to add file", zip);
@@ -339,7 +293,7 @@ static int AddProjectToArchive(mz_zip_archive *zip, const char *path, const Kiso
         goto cleanup;
     }
 
-    if (AddArchivePathRecursive(zip, "data", temp_path, false, is_verbose) != 0) {
+    if (AddArchivePathRecursive(zip, "data", temp_path, false, false, is_verbose) != 0) {
         goto cleanup;
     }
 
@@ -351,7 +305,7 @@ static int AddProjectToArchive(mz_zip_archive *zip, const char *path, const Kiso
     }
 
     // TODO: Strip bin and lib/luarocks/rocks-5.1/ from lib when packing as these are not needed
-    if (AddArchivePathRecursive(zip, "lib", temp_path, false, is_verbose) != 0) {
+    if (AddArchivePathRecursive(zip, "lib", temp_path, false, false, is_verbose) != 0) {
         goto cleanup;
     }
 
@@ -368,11 +322,11 @@ static int AddProjectToArchive(mz_zip_archive *zip, const char *path, const Kiso
                     "error: Source code validation failed\n");
             goto cleanup;
         }
-        if (AddArchivePathRecursive(zip, "code", temp_path, true, is_verbose) != 0) {
+        if (AddArchivePathRecursive(zip, "code", temp_path, true, true, is_verbose) != 0) {
             goto cleanup;
         }
     } else {
-        if (AddArchivePathRecursive(zip, "code", temp_path, false, is_verbose) != 0) {
+        if (AddArchivePathRecursive(zip, "code", temp_path, false, true, is_verbose) != 0) {
             goto cleanup;
         }
     }

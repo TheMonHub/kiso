@@ -8,8 +8,8 @@
 
 #include <args.h>
 #include <stdlib.h>
-#include <string.h>
 
+#include "kiso/common.h"
 #include "kiso/osal.h"
 #include "kiso/verify.h"
 
@@ -39,7 +39,7 @@ static bool KisoCreateFile(const char *path, const char *data, size_t size, bool
 
     FILE *file = fopen(path, "wb");
 
-    if (file == NULL) {
+    if (file == nullptr) {
         perror(path);
         return false;
     }
@@ -74,7 +74,7 @@ static bool CreateFileFprintf(const char *path, const char *format, const char* 
 
     FILE *file = fopen(path, "wb");
 
-    if (file == NULL) {
+    if (file == nullptr) {
         perror(path);
         return false;
     }
@@ -97,21 +97,26 @@ static bool CreateFileFprintf(const char *path, const char *format, const char* 
     return true;
 }
 
+
 static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
     const int args_i = ap_count_args(cmd_parser);
+
     if (args_i > 1) {
         fprintf(stderr, "error: Too many arguments\n");
         return 1;
     }
+
     if (args_i == 0) {
         fprintf(stderr, "error: Too few arguments\n");
         return 1;
     }
+
     const bool is_dry_run = ap_found(cmd_parser, "dry-run");
     const bool is_verbose = ap_found(cmd_parser, "verbose");
 
     char *arg = TrimView(ap_get_arg_at_index(cmd_parser, 0));
     const bool valid = VerifyName(arg);
+
     if (!valid) {
         return 1;
     }
@@ -128,95 +133,163 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
         return 1;
     }
 
-    // The longest path is /.luarocks/default-lua-version.lua
-    const size_t temp_size = strlen(arg) + sizeof("/.luarocks/default-lua-version.lua");
-    char *temp = malloc(temp_size);
-
-    snprintf(temp, temp_size, "%s/.kiso", arg);
-    if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
+    char *temp = JoinPath(arg, ".kiso");
+    if (temp == nullptr) {
         return 1;
     }
-
-    snprintf(temp, temp_size, "%s/src", arg);
     if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
+        free(temp);
         return 1;
     }
+    free(temp);
 
-    snprintf(temp, temp_size, "%s/shaders", arg);
-    if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
+    temp = JoinPath(arg, "src");
+    if (temp == nullptr) {
         return 1;
     }
-
-    snprintf(temp, temp_size, "%s/output", arg);
     if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
+        free(temp);
         return 1;
     }
+    free(temp);
 
-    snprintf(temp, temp_size, "%s/assets", arg);
-    if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
+    temp = JoinPath(arg, "shaders");
+    if (temp == nullptr) {
         return 1;
     }
-
-    snprintf(temp, temp_size, "%s/.luarocks", arg);
     if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
+        free(temp);
         return 1;
     }
+    free(temp);
 
-    snprintf(temp, temp_size, "%s/lua_modules", arg);
-    if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
+    temp = JoinPath(arg, "output");
+    if (temp == nullptr) {
         return 1;
     }
+    if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
+        free(temp);
+        return 1;
+    }
+    free(temp);
 
-    snprintf(temp, temp_size, "%s/.kiso/kiso.d.lua", arg);
+    temp = JoinPath(arg, "assets");
+    if (temp == nullptr) {
+        return 1;
+    }
+    if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
+        free(temp);
+        return 1;
+    }
+    free(temp);
+
+    temp = JoinPath(arg, ".luarocks");
+    if (temp == nullptr) {
+        return 1;
+    }
+    if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
+        free(temp);
+        return 1;
+    }
+    free(temp);
+
+    temp = JoinPath(arg, "lua_modules");
+    if (temp == nullptr) {
+        return 1;
+    }
+    if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
+        free(temp);
+        return 1;
+    }
+    free(temp);
+
     constexpr char kiso_lua_def_dat[] = {
 #embed ".kiso/kiso.d.lua"
     };
-    if (!KisoCreateFile(temp, kiso_lua_def_dat, sizeof(kiso_lua_def_dat), is_dry_run, is_verbose)) {
+
+    temp = JoinPath(arg, ".kiso/kiso.d.lua");
+    if (temp == nullptr) {
         return 1;
     }
+    if (!KisoCreateFile(temp, kiso_lua_def_dat, sizeof(kiso_lua_def_dat), is_dry_run, is_verbose)) {
+        free(temp);
+        return 1;
+    }
+    free(temp);
 
-    snprintf(temp, temp_size, "%s/.luarc.json", arg);
     constexpr char luarc_json_dat[] = {
 #embed ".luarc.json"
     };
-    if (!KisoCreateFile(temp, luarc_json_dat, sizeof(luarc_json_dat), is_dry_run, is_verbose)) {
+
+    temp = JoinPath(arg, ".luarc.json");
+    if (temp == nullptr) {
         return 1;
     }
+    if (!KisoCreateFile(temp, luarc_json_dat, sizeof(luarc_json_dat), is_dry_run, is_verbose)) {
+        free(temp);
+        return 1;
+    }
+    free(temp);
 
-    snprintf(temp, temp_size, "%s/src/main.lua", arg);
     constexpr char main_dat[] = {
 #embed "example_main.lua"
     };
-    if (!KisoCreateFile(temp, main_dat, sizeof(main_dat), is_dry_run, is_verbose)) {
+
+    temp = JoinPath(arg, "src/main.lua");
+    if (temp == nullptr) {
         return 1;
     }
+    if (!KisoCreateFile(temp, main_dat, sizeof(main_dat), is_dry_run, is_verbose)) {
+        free(temp);
+        return 1;
+    }
+    free(temp);
 
-    snprintf(temp, temp_size, "%s/.kiso/kiso.schema.json", arg);
     constexpr char kiso_schema_json_dat[] = {
 #embed ".kiso/kiso.schema.json"
     };
+
+    temp = JoinPath(arg, ".kiso/kiso.schema.json");
+    if (temp == nullptr) {
+        return 1;
+    };
     if (!KisoCreateFile(temp, kiso_schema_json_dat, sizeof(kiso_schema_json_dat), is_dry_run, is_verbose)) {
+        free(temp);
         return 1;
     }
+    free(temp);
 
-    snprintf(temp, temp_size, "%s/.luarocks/default-lua-version.lua", arg);
     constexpr char luarocks_default_lua_ver_dat[] = {
 #embed ".luarocks/default-lua-version.lua"
     };
-    if (!KisoCreateFile(temp, luarocks_default_lua_ver_dat, sizeof(luarocks_default_lua_ver_dat), is_dry_run, is_verbose)) {
+
+    temp = JoinPath(arg, ".luarocks/default-lua-version.lua");
+    if (temp == nullptr) {
         return 1;
     }
+    if (!KisoCreateFile(temp, luarocks_default_lua_ver_dat, sizeof(luarocks_default_lua_ver_dat), is_dry_run, is_verbose)) {
+        free(temp);
+        return 1;
+    }
+    free(temp);
 
-    snprintf(temp, temp_size, "%s/kiso.yaml", arg);
     constexpr char kiso_yaml_dat[] = {
 #embed "kiso.yaml"
         , '\0'
     };
-    if (!CreateFileFprintf(temp, kiso_yaml_dat, arg, is_dry_run, is_verbose)) {
+
+    temp = JoinPath(arg, "kiso.yaml");
+    if (temp == nullptr) {
         return 1;
     }
+    if (!CreateFileFprintf(temp, kiso_yaml_dat, arg, is_dry_run, is_verbose)) {
+        free(temp);
+        return 1;
+    }
+    free(temp);
 
     return 0;
 }
+
 
 #endif // NEW_CMD_CALLBACK_H

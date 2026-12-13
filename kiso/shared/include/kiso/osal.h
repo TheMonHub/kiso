@@ -14,9 +14,6 @@
 
 #include <windows.h>
 #include <direct.h>
-#include <objbase.h>
-
-#pragma comment(lib, "ole32.lib")
 
 #define CREATE_DIR(path) (_mkdir(path) == 0)
 
@@ -39,24 +36,29 @@ static KisoPathType GetPathType(const char *path) {
 #ifdef _WIN32
     DWORD attrs = GetFileAttributesA(path);
 
-    if (attrs == INVALID_FILE_ATTRIBUTES)
+    if (attrs == INVALID_FILE_ATTRIBUTES) {
         return kPathNotFound;
+    }
 
-    if (attrs & FILE_ATTRIBUTE_DIRECTORY)
+    if (attrs & FILE_ATTRIBUTE_DIRECTORY) {
         return kPathDirectory;
+    }
 
     return kPathFile;
 #else
     struct stat st;
 
-    if (stat(path, &st) != 0)
+    if (lstat(path, &st) != 0) {
         return kPathNotFound;
+    }
 
-    if (S_ISDIR(st.st_mode))
+    if (S_ISDIR(st.st_mode)) {
         return kPathDirectory;
+    }
 
-    if (S_ISREG(st.st_mode))
+    if (S_ISREG(st.st_mode)) {
         return kPathFile;
+    }
 
     return kPathOther;
 #endif

@@ -11,9 +11,8 @@ discarded.
 The file must contain a directory named `code` which contains the Lua
 code of the application. The file should have the original filename
 and path relative to the project of the Lua source file usable by
-the written Lua code and must have the `.lua` extension. If the
-is_bytecode is true, the file must have the `.luabc` extension and
- be a Lua bytecode file.
+the written Lua code and must have no `.` inside the file name.
+File extensions one or many in a file must be stripped.
 
 The file must contain a directory named `data` which contains the
 data files of the application. The data file should have the original
@@ -29,7 +28,7 @@ store pure lua modules, `lib/lua/5.1/` to store compiled C modules.
 The file must contain a directory named `shaders` which contains the
 shader SPIR-V bytecode of the application. The bytecode file should
 have the original filename of the shader source file usable by the
-written Lua code and must have the `.spv` extension.
+written Lua code and must have the `.spv` extension appended.
 
 And a file named `manifest` which contains the application manifest
 encoded in little endian and can be referenced by this C definition.
