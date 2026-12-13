@@ -284,6 +284,7 @@ static int ValidateSourceDirectory(const char *disk_path) {
     return result;
 }
 
+// TODO: Ignore directory if it doesn't exist
 static int AddProjectToArchive(mz_zip_archive *zip, const char *path, const KisoConfig *project_conf, bool is_verbose) {
     int result = 1;
     char *temp_path = JoinPath(path, "assets");
@@ -330,8 +331,6 @@ static int AddProjectToArchive(mz_zip_archive *zip, const char *path, const Kiso
             goto cleanup;
         }
     }
-
-    // TODO: Compile Shaders
 
     KisoManifest manifest = {
         .indent = {
