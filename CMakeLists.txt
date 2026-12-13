@@ -9,9 +9,7 @@ endif()
 set(CMAKE_POLICY_VERSION_MINIMUM 3.10)
 set(CMAKE_C_COMPILER clang)
 set(CMAKE_CXX_COMPILER clang++)
-if (TERMUX)
-
-else()
+if(NOT TERMUX)
     set(CMAKE_LINKER_TYPE LLD)
 endif()
 
