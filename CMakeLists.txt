@@ -82,7 +82,6 @@ add_subdirectory(_deps/args)
 # KISO
 # --------------------------------------------------
 
-add_custom_target(KisoGeneratedFiles)
 add_subdirectory(kiso/shared)
 add_subdirectory(kiso/core)
 add_subdirectory(kiso/cli)

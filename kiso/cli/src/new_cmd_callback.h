@@ -263,6 +263,20 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
     }
     free(temp);
 
+    constexpr char luarocks_conf_dat[] = {
+#embed ".luarocks/config-5.1.lua"
+    };
+
+    temp = JoinPath(arg, ".luarocks/config-5.1.lua");
+    if (temp == nullptr) {
+        return 1;
+    }
+    if (!KisoCreateFile(temp, luarocks_conf_dat, sizeof(luarocks_conf_dat), is_dry_run, is_verbose)) {
+        free(temp);
+        return 1;
+    }
+    free(temp);
+
     constexpr char kiso_yaml_dat[] = {
 #embed "kiso.yaml"
         , '\0'
