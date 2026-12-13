@@ -1,6 +1,3 @@
-// Copyright 2025-2026 Podchara Phanthakhot
-// SPDX-License-Identifier: Apache-2.0
-
 #ifndef LOG_H
 #define LOG_H
 

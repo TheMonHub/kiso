@@ -13,3 +13,5 @@ set_target_properties(logger-c PROPERTIES
 )
 
 target_include_directories(logger-c PUBLIC include)
+
+# TODO: Replace this with self implementation
