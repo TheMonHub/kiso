@@ -1,26 +1,4 @@
 # --------------------------------------------------
-# GLFW
-# --------------------------------------------------
-
-# TODO: Separate GLFW into its own kiso/window component
-#include(FetchContent)
-#
-#set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
-#set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-#set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-#set(GLFW_INSTALL OFF CACHE BOOL "" FORCE)
-#if(TERMUX)
-#    set(HAVE_MEMFD_CREATE OFF CACHE BOOL "" FORCE)
-#endif()
-#
-#FetchContent_Declare(
-#        glfw
-#        GIT_REPOSITORY https://github.com/glfw/glfw.git
-#        GIT_TAG        3.4
-#)
-#FetchContent_MakeAvailable(glfw)
-
-# --------------------------------------------------
 # LuaJIT
 # --------------------------------------------------
 
@@ -124,10 +102,7 @@ FetchContent_MakeAvailable(libyaml)
 # --------------------------------------------------
 
 add_library(KisoShared STATIC
-        # src/glfw/glfw_callbacks.c
-        # include/kiso/glfw/glfw_callbacks.h
         include/kiso/common.h
-        # include/kiso/graphics_api.h
         include/kiso/version.h
         src/error.c
         include/kiso/error.h
