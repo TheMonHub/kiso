@@ -1,14 +1,14 @@
 KISO
 ----
 
-KISO is a desktop framework you can use to make all sorts of software
+KISO is an application framework you can use to make all sorts of software
 in lua, from games to tools. KISO is and will always be FOSS.
 
 About
 -----
 
 KISO is a framework written in C23, which you can use to create
-applications, games, and more for a desktop platform. It uses LuaJIT
+applications, games, and more. It uses LuaJIT
 as its scripting language.
 
 KISO supports running on Windows, Linux, and in the future, MacOS.
@@ -24,13 +24,9 @@ To build KISO, you will need the following installed in your system:
 - Git
 - Clang (C23)
 - LLD
-- PkgConfig
-- Vulkan SDK (1.3+)
-- Shaderc
 
-Please ensure that the library dependencies are accessible through
-pkg-config. The other dependencies unlisted here are built from
-source right in the repository.
+The dependencies built from
+source right in the repository which then gets statically linked are not listed here.
 
 You can then directly run the build commands through CMake.
 
