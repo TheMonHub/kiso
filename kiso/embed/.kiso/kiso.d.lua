@@ -28,15 +28,15 @@ kiso.callbacks.onExit = {}
 --- This function runs after the program being requested to exit.
 --- The most typical way to use it is to run `kiso.exit(code)` if nothing is stopping the exit request.
 --- If this is not defined then the program will automatically exit upon a request.
---- @param requestType kisoExitRequestTypeEnum Type of the exit request.
-function kiso.callbacks.onExitRequest(requestType) end
+--- @type fun(requestType: kisoExitRequestTypeEnum)
+kiso.callbacks.onExitRequest = nil
 
 --- This function runs after lua interpreter encountered an error or an invalid use of KISO API.
 --- It is the function's responsibility to run one of the available in this function because KISO will not automatically
 --- exit the program.
 --- If any error occurred in this function, KISO will automatically run `kiso.abort(code)`.
---- @param errorMessage string Error message.
-function kiso.callbacks.onError(errorMessage) end
+--- @type fun(errorMessage: string)
+kiso.callbacks.onError = nil
 
 --- @alias kisoVersion { ["major"]: integer, ["minor"]: integer, ["patch"]: integer, ["gitCommitHash"]: string | nil, ["gitBranch"]: string | nil }
 
@@ -98,6 +98,24 @@ function kiso.kill(code) end
 --- @param path string Path to the file to read relative to the root of KAF.
 --- @return string|nil Content of the file, or nil if empty or unable to load.
 function kiso.readKaf(path) end
+
+--- Extracts a native library from the current KAF into a temporary file and returns its real filesystem path.
+---
+--- This is useful when loading native libraries, as native library loaders generally require a filesystem path.
+---
+--- The extracted file is not automatically finalized. You must call
+--- `kiso.getLibRealPathStepTwo` when it is linked.
+---
+--- Returns nil if the file cannot be found, extracted, or written.
+--- @param path string Path to the native library inside the KAF.
+--- @return string|nil realPath Absolute filesystem path to the extracted library.
+function kiso.getLibRealPathStepOne(path) end
+
+--- Finalizes a temporary native library file previously created by `kiso.getLibRealPathStepOne`.
+---
+--- This removes the temporary file where supported by the operating system.
+--- @param realPath string Filesystem path returned by getLibRealPathStepOne.
+function kiso.getLibRealPathStepTwo(realPath) end
 
 --- Defines the search paths used to locate modules within the current KAF.
 --- Works similarly to Lua's package.path, but searches inside the current KAF instead.

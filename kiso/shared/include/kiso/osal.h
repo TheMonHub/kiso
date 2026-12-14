@@ -4,7 +4,7 @@
 #ifndef OSAL_H
 #define OSAL_H
 
-#include <stddef.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -29,6 +29,7 @@
 
 typedef enum {
     kPathNotFound,
+    kPathError,
     kPathDirectory,
     kPathFile,
     kPathOther
@@ -36,34 +37,42 @@ typedef enum {
 
 static KisoPathType GetPathType(const char *path) {
 #ifdef _WIN32
-    DWORD attrs = GetFileAttributesA(path);
-
+    const DWORD attrs = GetFileAttributesA(path);
     if (attrs == INVALID_FILE_ATTRIBUTES) {
-        return kPathNotFound;
+        const DWORD err = GetLastError();
+        if (err == ERROR_FILE_NOT_FOUND || err == ERROR_PATH_NOT_FOUND) {
+            return kPathNotFound;
+        }
+        return kPathError;
     }
-
+    if (attrs & FILE_ATTRIBUTE_REPARSE_POINT) {
+        return kPathOther;
+    }
     if (attrs & FILE_ATTRIBUTE_DIRECTORY) {
         return kPathDirectory;
     }
-
     return kPathFile;
 #else
     struct stat st;
-
     if (lstat(path, &st) != 0) {
-        return kPathNotFound;
+        return (errno == ENOENT) ? kPathNotFound : kPathError;
     }
-
     if (S_ISDIR(st.st_mode)) {
         return kPathDirectory;
     }
-
     if (S_ISREG(st.st_mode)) {
         return kPathFile;
     }
-
     return kPathOther;
 #endif
 }
+
+FILE *CreateTempSharedLib(char *out_path, size_t path_size);
+
+#ifndef _WIN32
+void FinalizeTempSharedLib(const char *path);
+#else
+#define FinalizeTempSharedLib(path)
+#endif
 
 #endif // OSAL_H

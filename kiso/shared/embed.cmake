@@ -8,11 +8,11 @@ function(kiso_add_embed)
     endif()
 
     file(GLOB_RECURSE FILES CONFIGURE_DEPENDS
-        "${ARG_EMBED_DIR}/*"
+            "${ARG_EMBED_DIR}/*"
     )
 
-message(STATUS "Embed directory: ${ARG_EMBED_DIR}")
-message(STATUS "Found embed files: ${FILES}")
+    message(STATUS "Embed directory: ${ARG_EMBED_DIR}")
+    message(STATUS "Found embed files: ${FILES}")
 
     set(OUTPUTS)
 
@@ -22,7 +22,7 @@ message(STATUS "Found embed files: ${FILES}")
         endif()
 
         file(RELATIVE_PATH RELATIVE
-            "${ARG_EMBED_DIR}" "${FILE}"
+                "${ARG_EMBED_DIR}" "${FILE}"
         )
 
         set(OUTPUT "${ARG_OUTPUT_DIR}/${RELATIVE}")
@@ -33,26 +33,26 @@ message(STATUS "Found embed files: ${FILES}")
             set(BYTECODE "${OUTPUT}c")
 
             add_custom_command(
-                OUTPUT "${BYTECODE}"
-                COMMAND "${CMAKE_COMMAND}" -E make_directory "${DIR}"
-                COMMAND "${CMAKE_COMMAND}" -E env
-                    "LUA_PATH=${luajit_SOURCE_DIR}/src/?.lua;${luajit_SOURCE_DIR}/src/?/init.lua;;"
-                    "$<TARGET_FILE:LuaJIT::Interpreter>"
+                    OUTPUT "${BYTECODE}"
+                    COMMAND "${CMAKE_COMMAND}" -E make_directory "${DIR}"
+                    COMMAND "${CMAKE_COMMAND}" -E env
+                    "LUA_PATH=${LUAJIT_HOST_SRC}/?.lua;${LUAJIT_HOST_SRC}/?/init.lua;;"
+                    "$<TARGET_FILE:LuaJIT::HostInterpreter>"
                     -b "${FILE}" "${BYTECODE}"
-                DEPENDS "${FILE}" LuaJIT::Interpreter
-                VERBATIM
+                    DEPENDS "${FILE}" luajit_host_build
+                    VERBATIM
             )
 
             list(APPEND OUTPUTS "${BYTECODE}")
         endif()
 
         add_custom_command(
-            OUTPUT "${OUTPUT}"
-            COMMAND "${CMAKE_COMMAND}" -E make_directory "${DIR}"
-            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                OUTPUT "${OUTPUT}"
+                COMMAND "${CMAKE_COMMAND}" -E make_directory "${DIR}"
+                COMMAND "${CMAKE_COMMAND}" -E copy_if_different
                 "${FILE}" "${OUTPUT}"
-            DEPENDS "${FILE}"
-            VERBATIM
+                DEPENDS "${FILE}"
+                VERBATIM
         )
 
         list(APPEND OUTPUTS "${OUTPUT}")

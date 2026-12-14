@@ -9,6 +9,8 @@
 #include <signal.h>
 
 #include "kiso/kaf.h"
+#include "kiso/osal.h"
+#include "kiso/verify.h"
 
 #if defined(_WIN32)
 #include <tinycthread.h>
@@ -21,8 +23,6 @@
 #include "kiso/time.h"
 
 #include "kiso/version.h"
-
-#include "kiso/yaml_conf_parser.h"
 
 static int g_argc = 0;
 static char **g_argv = nullptr;
@@ -174,6 +174,53 @@ static int LuaKisoReadKaf(lua_State *state) {
     lua_pushlstring(state, kaf_file, filesize);
     mz_free(kaf_file);
     return 1;
+}
+
+static int LuaKisoGetLibRealPathStepOne(lua_State *state) {
+    const char *path = luaL_checkstring(state, 1);
+
+    size_t filesize = 0;
+    void *kaf_file = mz_zip_reader_extract_file_to_heap(
+        g_kaf,
+        path,
+        &filesize,
+        0
+    );
+
+    if (kaf_file == nullptr) {
+        lua_pushnil(state);
+        return 1;
+    }
+
+    char real_path[PATH_MAX];
+    FILE *fp = CreateTempSharedLib(real_path, sizeof(real_path));
+
+    if (fp == nullptr) {
+        mz_free(kaf_file);
+        lua_pushnil(state);
+        return 1;
+    }
+
+    const size_t written = fwrite(kaf_file, 1, filesize, fp);
+
+    mz_free(kaf_file);
+
+    if (written != filesize || fflush(fp) != 0) {
+        FinalizeTempSharedLib(real_path);
+        lua_pushnil(state);
+        return 1;
+    }
+
+    lua_pushstring(state, real_path);
+    return 1;
+}
+
+static int LuaKisoGetLibRealPathStepTwo(lua_State *state) {
+    const char *path = luaL_checkstring(state, 1);
+
+    FinalizeTempSharedLib(path);
+
+    return 0;
 }
 
 void HandleLuaError(lua_State *state) {
@@ -346,6 +393,12 @@ static int SetupAppEnvironment(lua_State *state) {
 
     lua_pushcfunction(state, LuaKisoKill);
     lua_setfield(state, -2, "kill");
+
+    lua_pushcfunction(state, LuaKisoGetLibRealPathStepOne);
+    lua_setfield(state, -2, "getLibRealPathStepOne");
+
+    lua_pushcfunction(state, LuaKisoGetLibRealPathStepTwo);
+    lua_setfield(state, -2, "getLibRealPathStepTwo");
 
     lua_setglobal(state, "kiso");
 

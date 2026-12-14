@@ -10,9 +10,11 @@
 #include <sys/stat.h>
 #include <dirent.h>
 
+#include "kiso/common.h"
+#include "kiso/osal.h"
+
 #ifdef _WIN32
-    #include <direct.h>
-    #define MKDIR(path) _mkdir(path)
+#define MKDIR(path) _mkdir(path)
 #else
 #define MKDIR(path) mkdir(path, 0755)
 #endif
@@ -67,21 +69,35 @@ static int AddDirectoryEntry(mz_zip_archive *zip, const char *archive_path, bool
     return 0;
 }
 
+static bool ShouldSkipArchivePath(const char *archive_path) {
+    if (strcmp(archive_path, "lib/bin") == 0 ||
+        strncmp(archive_path, "lib/bin/", 8) == 0) {
+        return true;
+        }
 
-static int AddArchivePathRecursive(mz_zip_archive *zip, const char *archive_path, const char *disk_path, bool process_lua, bool is_code_dir, bool is_verbose) {
-    struct stat st;
+    const char *rocks_path = "lib/lib/luarocks/rocks-5.1";
 
-    if (lstat(disk_path, &st) != 0) {
-        fprintf(stderr, "error: Cannot access '%s': %s\n", disk_path, strerror(errno));
-        return 1;
+    if (strcmp(archive_path, rocks_path) == 0 || strncmp(archive_path, "lib/lib/luarocks/rocks-5.1/", 27) == 0) {
+        return true;
     }
 
-    if (S_ISLNK(st.st_mode)) {
-        LOG_VERBOSE(is_verbose, "Skipping symbolic link '%s'", disk_path);
+    return false;
+}
+
+static int AddArchivePathRecursive(mz_zip_archive *zip, const char *archive_path, const char *disk_path, bool process_lua, bool is_code_dir, bool is_verbose) {
+    if (ShouldSkipArchivePath(archive_path)) {
+        LOG_VERBOSE(is_verbose, "Skipping excluded path '%s'", archive_path);
         return 0;
     }
 
-    if (S_ISDIR(st.st_mode)) {
+    const KisoPathType type = GetPathType(disk_path);
+
+    if (type == kPathNotFound) {
+        fprintf(stderr, "error: Cannot access '%s'\n", disk_path);
+        return 1;
+    }
+
+    if (type == kPathDirectory) {
         LOG_VERBOSE(is_verbose, "Scanning directory '%s' -> archive prefix '%s'", disk_path, archive_path);
 
         if (AddDirectoryEntry(zip, archive_path, is_verbose) != 0) {
@@ -128,7 +144,7 @@ static int AddArchivePathRecursive(mz_zip_archive *zip, const char *archive_path
         return result;
     }
 
-    if (!S_ISREG(st.st_mode)) {
+    if (type != kPathFile) {
         LOG_VERBOSE(is_verbose, "Skipping unsupported file '%s'", disk_path);
         return 0;
     }
@@ -153,7 +169,7 @@ static int AddArchivePathRecursive(mz_zip_archive *zip, const char *archive_path
         *ext = '\0';
     }
 
-    LOG_VERBOSE(is_verbose, "Adding '%s' -> '%s' (%lld bytes)", disk_path, final_path, (long long)st.st_size);
+    LOG_VERBOSE(is_verbose, "Adding '%s' -> '%s'", disk_path, final_path);
 
     int result = 0;
 
@@ -209,17 +225,16 @@ static int ValidateSourceDirectory(const char *disk_path) {
             break;
         }
 
-        struct stat st;
-        if (lstat(child_path, &st) != 0) {
-            fprintf(stderr,
-                    "error: Cannot access '%s': %s\n",
-                    child_path, strerror(errno));
+        const KisoPathType type = GetPathType(child_path);
+
+        if (type == kPathNotFound) {
+            fprintf(stderr, "error: Cannot access '%s': %s\n", child_path, strerror(errno));
             free(child_path);
             result = 1;
             break;
         }
 
-        if (S_ISLNK(st.st_mode) || !S_ISDIR(st.st_mode)) {
+        if (type != kPathDirectory) {
             free(child_path);
             continue;
         }
@@ -263,8 +278,7 @@ static int ValidateSourceDirectory(const char *disk_path) {
         }
 
         struct stat st;
-        if (lstat(bytecode_path, &st) == 0 &&
-            S_ISREG(st.st_mode)) {
+        if (GetPathType(bytecode_path) == kPathFile) {
             fprintf(stderr,
                     "error: Conflicting Lua source and bytecode files:\n"
                     "       '%s'\n"
@@ -284,7 +298,6 @@ static int ValidateSourceDirectory(const char *disk_path) {
     return result;
 }
 
-// TODO: Ignore directory if it doesn't exist
 static int AddProjectToArchive(mz_zip_archive *zip, const char *path, const KisoConfig *project_conf, bool is_verbose) {
     int result = 1;
     char *temp_path = JoinPath(path, "assets");
@@ -294,8 +307,10 @@ static int AddProjectToArchive(mz_zip_archive *zip, const char *path, const Kiso
         goto cleanup;
     }
 
-    if (AddArchivePathRecursive(zip, "data", temp_path, false, false, is_verbose) != 0) {
-        goto cleanup;
+    if (GetPathType(temp_path) != kPathNotFound) {
+        if (AddArchivePathRecursive(zip, "data", temp_path, false, false, is_verbose) != 0) {
+            goto cleanup;
+        }
     }
 
     free(temp_path);
@@ -306,8 +321,11 @@ static int AddProjectToArchive(mz_zip_archive *zip, const char *path, const Kiso
     }
 
     // TODO: Strip bin and lib/luarocks/rocks-5.1/ from lib when packing as these are not needed
-    if (AddArchivePathRecursive(zip, "lib", temp_path, false, false, is_verbose) != 0) {
-        goto cleanup;
+
+    if (GetPathType(temp_path) != kPathNotFound) {
+        if (AddArchivePathRecursive(zip, "lib", temp_path, false, false, is_verbose) != 0) {
+            goto cleanup;
+        }
     }
 
     free(temp_path);

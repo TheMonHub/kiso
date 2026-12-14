@@ -7,9 +7,10 @@
 #include "kiso/yaml_conf_parser.h"
 
 #include <stdint.h>
+#include <string.h>
 
 #define KISO_MAGIC { '\x7f', 'K', 'I', 'S', 'O' }
-#define KISO_ENTRY_SIZE 16 + 1
+#define KISO_ENTRY_SIZE (16 + 1)
 
 enum KisoVersion : uint32_t {
     kKisoVersion1 = 1,

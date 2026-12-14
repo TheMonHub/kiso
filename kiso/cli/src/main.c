@@ -10,7 +10,11 @@
 #include "pack_cmd_callback.h"
 
 static int VersionCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
+#if defined(PROJECT_VERSION_TAG)
+    printf("kiso version " PROJECT_VERSION_STRING "-" PROJECT_VERSION_TAG "\n");
+#else
     printf("kiso version " PROJECT_VERSION_STRING "\n");
+#endif
 
     if (!ap_found(cmd_parser, "build")) {
         return 0;
@@ -23,9 +27,8 @@ static int VersionCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
     return 0;
 }
 
-// TODO: Implement the rest of the commands. run, pack, build.
+// TODO: Implement the rest of the commands. build.
 int main(const int argc, char *argv[]) {
-    fprintf(stderr, "KISO CLI is still unfinished, please do not use this in any production environment.\n");
     ArgParser* parser = ap_new_parser();
     if (!parser) {
         return 1;
@@ -41,7 +44,11 @@ int main(const int argc, char *argv[]) {
                             "   version    Show the current version of KISO\n"
                             "See 'kiso help <command>' to read about a specific subcommand."
     );
+#if defined(PROJECT_VERSION_TAG)
+    ap_set_version(parser, "kiso version " PROJECT_VERSION_STRING "-" PROJECT_VERSION_TAG);
+#else
     ap_set_version(parser, "kiso version " PROJECT_VERSION_STRING);
+#endif
 
     ArgParser *version_cmd_parser = ap_new_cmd(parser, "version");
     if (!version_cmd_parser) {
@@ -106,18 +113,30 @@ int main(const int argc, char *argv[]) {
         return 1;
     }
 
-    ap_set_helptext(pack_cmd_parser, "usage: kiso pack [<path>]\n"
-                                     "\n"
-                                     "Description:\n"
-                                     "   Pack a KISO project from the given path.\n"
-                                     "   Defaults to current directory if not specified.\n"
-                                     "\n"
-                                     "Arguments:\n"
-                                     "   path           Path to the project\n"
-                                     "\n"
-                                     "Options:\n"
-                                     "   -v, --verbose  Print verbose output");
+    ap_set_helptext(pack_cmd_parser, "usage: kiso pack [<path>] [-o <output>]\n"
+                                         "\n"
+                                         "Description:\n"
+                                         "   Pack a KISO project from the given path.\n"
+                                         "   Defaults to packing the current directory if not\n"
+                                         "   specified.\n"
+                                         "   Output to the current directory with the name of\n"
+                                         "   the project with .kiso extension if output is not\n"
+                                         "   specified.\n"
+                                         "   If the output has a trailing '/', the file will be\n"
+                                         "   created with the name of the project with .kiso\n"
+                                         "   extension inside the specified output provided that\n"
+                                         "   the directory exists.\n"
+                                         "   Otherwise, pack the file to specified path.\n"
+                                         "   This will overwrite any existing file.\n"
+                                         "\n"
+                                         "Arguments:\n"
+                                         "   path             Path to the project\n"
+                                         "\n"
+                                         "Options:\n"
+                                         "   -o, --output     Output directory\n"
+                                         "   -v, --verbose    Print verbose output");
     ap_add_flag(pack_cmd_parser, "v verbose");
+    ap_add_str_opt(parser, "output o", "./");
     ap_set_cmd_callback(pack_cmd_parser, PackCmdCallback);
 
     if (!ap_parse(parser, argc, argv)) {

@@ -14,11 +14,13 @@ if(NOT TERMUX)
 endif()
 
 project(Kiso
-        VERSION 0.1.0
+        VERSION 1.0.0
         DESCRIPTION "An application framework you can use to make all sorts of software in lua, from games to tools."
         HOMEPAGE_URL https://github.com/TheMonHub/kiso
         LANGUAGES C
 )
+
+set(PROJECT_VERSION_TAG "alpha")
 
 set(CMAKE_C_STANDARD 23)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -36,8 +38,11 @@ set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_MINSIZEREL ON)
 add_link_options(
         $<$<CONFIG:Release,MinSizeRel>:-Wl,--gc-sections>
         $<$<CONFIG:Release,MinSizeRel>:-s>
-        "LINKER:--export-dynamic"
 )
+
+if(UNIX)
+    add_link_options("LINKER:--export-dynamic")
+endif()
 
 # --------------------------------------------------
 # Get git commit hash and branch

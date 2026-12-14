@@ -62,6 +62,8 @@ add_library(KisoShared STATIC
         src/clua.c
         include/kiso/clua.h
         include/kiso/osal.h
+        src/yaml_conf_parser.c
+        src/osal.c
 )
 
 target_include_directories(KisoShared PUBLIC
@@ -72,7 +74,6 @@ target_link_libraries(KisoShared PUBLIC
         miniz
         LuaJIT::LuaJIT
         yaml
-        # glfw
 )
 
 target_compile_options(KisoShared PUBLIC
@@ -85,6 +86,12 @@ target_compile_definitions(KisoShared PUBLIC
         PROJECT_VERSION_MINOR=${CMAKE_PROJECT_VERSION_MINOR}
         PROJECT_VERSION_PATCH=${CMAKE_PROJECT_VERSION_PATCH}
 )
+
+if(DEFINED PROJECT_VERSION_TAG)
+    target_compile_definitions(KisoShared PUBLIC
+            PROJECT_VERSION_TAG="${PROJECT_VERSION_TAG}"
+    )
+endif()
 
 file(GENERATE
         OUTPUT "${PROJECT_BINARY_DIR}/$<CONFIG>/KisoCli-links.txt"

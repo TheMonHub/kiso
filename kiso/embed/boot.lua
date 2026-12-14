@@ -26,6 +26,12 @@ kiso.path = table.concat({
   "lib/share/lua/5.1/?/init.lua",
 }, ";")
 
+kiso.cpath = table.concat({
+    "lib/lua/5.1/?.dll",
+    "lib/lua/5.1/?.so",
+    "lib/lua/5.1/?.dylib",
+}, ";")
+
 local function searchKaf(name, path_templates)
   local err = ""
   local modpath = string.gsub(name, "%.", "/")
@@ -52,4 +58,29 @@ local function kafLuaLoader(name)
   return chunk, filepath
 end
 
+local function kafNativeLoader(name)
+    local kafPath, err = searchKaf(name, kiso.cpath)
+    if not kafPath then
+        return err
+    end
+
+    local realPath = kiso.getLibRealPathStepOne(err)
+    if not realPath then
+        return "\n\tunable to extract native library '" .. err .. "'"
+    end
+
+    local loader, loadErr = package.loadlib(
+        realPath,
+        "luaopen_" .. name:gsub("%.", "_")
+    )
+
+    if not loader then
+        kiso.getLibRealPathStepTwo(realPath)
+        return "\n\tunable to load '" .. err .. "': " .. tostring(loadErr)
+    end
+
+    return loader, realPath
+end
+
+table.insert(package.loaders, 2, kafNativeLoader)
 table.insert(package.loaders, 2, kafLuaLoader)

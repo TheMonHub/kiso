@@ -153,16 +153,6 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
     }
     free(temp);
 
-    temp = JoinPath(arg, "output");
-    if (temp == nullptr) {
-        return 1;
-    }
-    if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
-        free(temp);
-        return 1;
-    }
-    free(temp);
-
     temp = JoinPath(arg, "assets");
     if (temp == nullptr) {
         return 1;
