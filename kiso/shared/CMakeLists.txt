@@ -49,8 +49,6 @@ FetchContent_MakeAvailable(libyaml)
 add_library(KisoShared STATIC
         include/kiso/common.h
         include/kiso/version.h
-        src/error.c
-        include/kiso/error.h
         src/math.c
         include/kiso/math.h
         src/time.c
@@ -75,7 +73,6 @@ target_link_libraries(KisoShared PUBLIC
         LuaJIT::LuaJIT
         yaml
         # glfw
-        logger-c
 )
 
 target_compile_options(KisoShared PUBLIC

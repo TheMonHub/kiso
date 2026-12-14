@@ -16,8 +16,6 @@
 #include <threads.h>
 #endif
 
-#include "logger.h"
-
 #include <lauxlib.h>
 #include <lualib.h>
 #include "kiso/time.h"
@@ -356,12 +354,12 @@ static int SetupAppEnvironment(lua_State *state) {
     };
 
     if (luaL_loadbufferx(state, bootLua, sizeof(bootLua), "=kiso_boot", "b")) {
-        log_fatal("Failed to load built in boot script");
+        fprintf(stderr, "error: Failed to load built in boot script");
         return -1;
     }
 
     if (lua_pcall(state, 0, 0, 0) != LUA_OK) {
-        log_fatal("Failed to execute built in boot script: %s", lua_tostring(state, -1));
+        fprintf(stderr, "error: Failed to execute built in boot script: %s", lua_tostring(state, -1));
         return -1;
     }
     return 0;
@@ -412,7 +410,7 @@ int RunApplication(mz_zip_archive *kaf, const int argc, char *argv[]) {
     lua_State *state = luaL_newstate();
 
     if (!state) {
-        log_error("Failed to create Lua state");
+        fprintf(stderr, "error: Failed to create Lua state");
         mz_free(entry_data);
         return 1;
     }
@@ -420,7 +418,7 @@ int RunApplication(mz_zip_archive *kaf, const int argc, char *argv[]) {
     SetupAppEnvironment(state);
 
     if (luaL_loadbuffer(state, entry_data, entry_size, entry_name) != 0) {
-        log_fatal("Failed to load built in entry point: %s", lua_tostring(state, -1));
+        fprintf(stderr, "error: Failed to load built in entry point: %s", lua_tostring(state, -1));
         lua_pop(state, 1);
         lua_close(state);
         return -7;

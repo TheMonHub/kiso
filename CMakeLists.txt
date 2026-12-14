@@ -73,7 +73,6 @@ endif ()
 # KISO Dependencies
 # --------------------------------------------------
 
-add_subdirectory(_deps/logger)
 add_subdirectory(_deps/args)
 
 # --------------------------------------------------
