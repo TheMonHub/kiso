@@ -122,6 +122,11 @@ function kiso.getLibRealPathStepTwo(realPath) end
 --- @type string
 kiso.path = ""
 
+--- Defines the search paths used to locate native libraries within the current KAF.
+--- Works similarly to Lua's package.cpath, but searches inside the current KAF instead.
+--- @type string
+kiso.cpath = ""
+
 --- KISO enumerators.
 --- @class kisoEnum
 kiso.enum = {}
