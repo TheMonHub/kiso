@@ -57,7 +57,7 @@ static int RunCmdCallback(char *cmd_name, ArgParser *cmd_parser) {
                 fprintf(stderr, "Failed to read KAF: %s\n", mz_zip_get_error_string(mz_zip_get_last_error(&kaf)));
                 return -1;
             }
-            const int status = RunApplication(&kaf, args_i > 0 ? args_i - 1 : 0, args_i > 0 ? ap_get_args(cmd_parser) + 1 : nullptr);
+            const int status = RunApplication(&kaf, args_i - 1, ap_get_args(cmd_parser) + 1);
             mz_zip_reader_end(&kaf);
             return status;
 }
@@ -68,7 +68,7 @@ static int RunCmdCallback(char *cmd_name, ArgParser *cmd_parser) {
                 fprintf(stderr, "error: Failed to read KAF: %s\n", mz_zip_get_error_string(mz_zip_get_last_error(&kaf)));
                 return 1;
             }
-            const int status = RunApplication(&kaf, args_i > 0 ? args_i - 1 : 0, args_i > 0 ? ap_get_args(cmd_parser) + 1 : nullptr);
+            const int status = RunApplication(&kaf, args_i - 1, ap_get_args(cmd_parser) + 1);
             mz_zip_reader_end(&kaf);
             return status;
 }

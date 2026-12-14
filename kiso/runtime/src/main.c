@@ -64,7 +64,7 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    const int status = RunApplication(&kaf, argc, argv);
+    const int status = RunApplication(&kaf, argc - 1, argv + 1);
     mz_zip_reader_end(&kaf);
     free(kaf_data);
     return status;
