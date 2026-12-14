@@ -169,7 +169,11 @@ int main(const int argc, char *argv[]) {
     const int exit_code = ap_get_cmd_exit_code(parser);
 
     if (!ap_found_cmd(parser)) {
-        printf("%s\n", ap_get_helptext(parser));
+        if (ap_count_args(parser) > 0) {
+            printf("'%s' is not a kiso command. See 'kiso --help'.\n", ap_get_arg_at_index(parser, 0));
+        } else {
+            printf("%s\n", ap_get_helptext(parser));
+        }
     }
     ap_free(parser);
 
