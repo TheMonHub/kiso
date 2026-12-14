@@ -26,10 +26,14 @@ kiso.path = table.concat({
   "lib/share/lua/5.1/?/init.lua"
 }, ";")
 
+local extension = ({
+    Windows = "dll",
+    Linux = "so",
+    OSX = "dylib",
+})[jit.os] or "so"
+
 kiso.cpath = table.concat({
-    "lib/lib/lua/5.1/?.dll",
-    "lib/lib/lua/5.1/?.so",
-    "lib/lib/lua/5.1/?.dylib"
+    "lib/lib/lua/5.1/?." .. extension
 }, ";")
 
 local function searchKaf(name, path_templates)
