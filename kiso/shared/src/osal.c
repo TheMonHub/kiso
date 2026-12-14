@@ -13,6 +13,10 @@
 
 #include <string.h>
 
+#ifndef __GLIBC__
+#define secure_getenv(name) getenv(name)
+#endif
+
 // Windows: Nothing needed to be done. (I hope Windows close the file handle on program exit automatically....)
 // POSIX: Uses unlink() to remove the file after use.
 FILE *CreateTempSharedLib(char *out_path, size_t path_size) {
