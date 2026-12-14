@@ -84,10 +84,11 @@ int main(const int argc, char *argv[]) {
         return 1;
     }
 
-    ap_set_helptext(run_cmd_parser, "usage: kiso run <path> [<args>]\n"
+    ap_set_helptext(run_cmd_parser, "usage: kiso run [<path>] [<args>]\n"
                                     "\n"
                                     "Description:\n"
                                     "   Run a KISO project from the given path.\n"
+                                    "   Defaults to current directory if not specified.\n"
                                     "   Whether it's .kiso file or a project folder.\n"
                                     "   Any arguments passed after the path will be\n"
                                     "   passed through to the program.\n"
