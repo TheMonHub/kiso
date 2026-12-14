@@ -23,16 +23,13 @@ kiso.path = table.concat({
   "src/?.lua",
   "src/?/init.lua",
   "lib/share/lua/5.1/?.lua",
-  "lib/share/lua/5.1/?/init.lua",
+  "lib/share/lua/5.1/?/init.lua"
 }, ";")
 
 kiso.cpath = table.concat({
-    "lib/lua/5.1/?.dll",
-    "lib/lua/5.1/?.so",
-    "lib/lua/5.1/?.dylib",
-    "src/?.dll",
-    "src/?.so",
-    "src/?.dylib",
+    "lib/lib/lua/5.1/?.dll",
+    "lib/lib/lua/5.1/?.so",
+    "lib/lib/lua/5.1/?.dylib"
 }, ";")
 
 local function searchKaf(name, path_templates)
