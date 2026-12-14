@@ -390,8 +390,9 @@ int RunApplication(mz_zip_archive *kaf, const int argc, char *argv[]) {
 
     char *entry_point = strdup(manifest->entry_point);
 
-    if (manifest->is_bytecode == true && strncmp(manifest->luajit_timestamp, LUAJIT_TIMESTAMP, sizeof(LUAJIT_TIMESTAMP))) {
+    if (manifest->is_bytecode == true && strncmp(manifest->luajit_timestamp, LUAJIT_TIMESTAMP, sizeof(LUAJIT_TIMESTAMP)) != 0) {
         mz_free(manifest_data);
+        free(entry_point);
         return -5;
     }
     mz_free(manifest_data);
