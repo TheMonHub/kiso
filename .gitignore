@@ -1,6 +1,7 @@
 # IDE specific files/folders
 .idea/
 .vscode/
+.cache
 
 # Build directories
 build/

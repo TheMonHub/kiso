@@ -29,6 +29,8 @@
 static int g_argc = 0;
 static char **g_argv = nullptr;
 
+static mz_zip_archive *g_kaf = nullptr;
+
 static bool g_should_exit = false;
 static int g_exit_code = 0;
 
@@ -161,6 +163,19 @@ static int LuaKisoKill(lua_State *state) {
         luaL_error(state, "Exit code must not be outside the range of %d to %d", INT_MIN, INT_MAX);
     }
     _Exit((int)exit_code);
+}
+
+static int LuaKisoReadKaf(lua_State *state) {
+    const char *path = luaL_checkstring(state, 1);
+    size_t filesize = 0;
+    void *kaf_file = mz_zip_reader_extract_file_to_heap(g_kaf, path, &filesize, 0);
+    if (kaf_file == nullptr) {
+        lua_pushnil(state);
+        return 1;
+    }
+    lua_pushlstring(state, kaf_file, filesize);
+    mz_free(kaf_file);
+    return 1;
 }
 
 void HandleLuaError(lua_State *state) {
@@ -322,6 +337,9 @@ static int SetupAppEnvironment(lua_State *state) {
     lua_pushcfunction(state, LuaKisoGetLimitCallbacksRate);
     lua_setfield(state, -2, "getLimitCallbacksRate");
 
+    lua_pushcfunction(state, LuaKisoReadKaf);
+    lua_setfield(state, -2, "readKaf");
+
     lua_pushcfunction(state, LuaKisoExit);
     lua_setfield(state, -2, "exit");
 
@@ -352,6 +370,7 @@ static int SetupAppEnvironment(lua_State *state) {
 int RunApplication(mz_zip_archive *kaf, const int argc, char *argv[]) {
     g_argc = argc;
     g_argv = argv;
+    g_kaf = kaf;
 
     size_t manifest_size = 0;
     void *manifest_data = mz_zip_reader_extract_file_to_heap(kaf, "manifest", &manifest_size, 0);
