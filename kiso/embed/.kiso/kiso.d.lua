@@ -93,6 +93,17 @@ function kiso.abort(code) end
 --- @see kiso.abort
 function kiso.kill(code) end
 
+--- Loads and returns the content of a file at the specified path inside the current KAF.
+--- Returns nil if the file is empty or an error occurs while loading it.
+--- @param path string Path to the file to read relative to the root of KAF.
+--- @return string|nil Content of the file, or nil if empty or unable to load.
+function kiso.readKaf(path) end
+
+--- Defines the search paths used to locate modules within the current KAF.
+--- Works similarly to Lua's package.path, but searches inside the current KAF instead.
+--- @type string
+kiso.path = ""
+
 --- KISO enumerators.
 --- @class kisoEnum
 kiso.enum = {}
