@@ -183,6 +183,66 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
     }
     free(temp);
 
+    temp = JoinPath(arg, "lua_modules/share");
+    if (temp == nullptr) {
+        return 1;
+    }
+    if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
+        free(temp);
+        return 1;
+    }
+    free(temp);
+
+    temp = JoinPath(arg, "lua_modules/share/lua");
+    if (temp == nullptr) {
+        return 1;
+    }
+    if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
+        free(temp);
+        return 1;
+    }
+    free(temp);
+
+    temp = JoinPath(arg, "lua_modules/share/lua/5.1");
+    if (temp == nullptr) {
+        return 1;
+    }
+    if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
+        free(temp);
+        return 1;
+    }
+    free(temp);
+
+    temp = JoinPath(arg, "lua_modules/lib");
+    if (temp == nullptr) {
+        return 1;
+    }
+    if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
+        free(temp);
+        return 1;
+    }
+    free(temp);
+
+    temp = JoinPath(arg, "lua_modules/lib/lua");
+    if (temp == nullptr) {
+        return 1;
+    }
+    if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
+        free(temp);
+        return 1;
+    }
+    free(temp);
+
+    temp = JoinPath(arg, "lua_modules/lib/lua/5.1");
+    if (temp == nullptr) {
+        return 1;
+    }
+    if (!KisoCreateDirectory(temp, is_dry_run, is_verbose)) {
+        free(temp);
+        return 1;
+    }
+    free(temp);
+
     constexpr char kiso_lua_def_dat[] = {
 #embed ".kiso/kiso.d.lua"
     };
