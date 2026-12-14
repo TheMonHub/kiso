@@ -39,8 +39,6 @@ add_link_options(
         "LINKER:--export-dynamic"
 )
 
-find_package(PkgConfig REQUIRED)
-
 # --------------------------------------------------
 # Get git commit hash and branch
 # --------------------------------------------------
