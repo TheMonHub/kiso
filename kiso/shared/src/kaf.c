@@ -11,6 +11,7 @@
 #include <dirent.h>
 
 #include "kiso/common.h"
+#include "kiso/kiso_magic.h"
 #include "kiso/osal.h"
 
 #ifdef _WIN32
@@ -319,8 +320,6 @@ static int AddProjectToArchive(mz_zip_archive *zip, const char *path, const Kiso
     if (temp_path == nullptr) {
         goto cleanup;
     }
-
-    // TODO: Strip bin and lib/luarocks/rocks-5.1/ from lib when packing as these are not needed
 
     if (GetPathType(temp_path) != kPathNotFound) {
         if (AddArchivePathRecursive(zip, "lib", temp_path, false, false, is_verbose) != 0) {

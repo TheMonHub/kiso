@@ -8,6 +8,7 @@
 #include "new_cmd_callback.h"
 #include "run_cmd_callback.h"
 #include "pack_cmd_callback.h"
+#include "build_cmd_callback.h"
 
 static int VersionCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
 #if defined(PROJECT_VERSION_TAG)
@@ -27,7 +28,6 @@ static int VersionCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
     return 0;
 }
 
-// TODO: Implement the rest of the commands. build.
 int main(const int argc, char *argv[]) {
     ArgParser* parser = ap_new_parser();
     if (!parser) {
@@ -74,7 +74,8 @@ int main(const int argc, char *argv[]) {
                                     "\n"
                                     "Description:\n"
                                     "   Create a new project.\n"
-                                    "   A new directory will be created with the given name in the current directory.\n"
+                                    "   A new directory will be created with the given name in\n"
+                                    "   the current directory.\n"
                                     "\n"
                                     "Arguments:\n"
                                     "   name           Name of the project\n"
@@ -136,8 +137,30 @@ int main(const int argc, char *argv[]) {
                                          "   -o, --output     Output directory\n"
                                          "   -v, --verbose    Print verbose output");
     ap_add_flag(pack_cmd_parser, "v verbose");
-    ap_add_str_opt(parser, "output o", "./");
+    ap_add_str_opt(pack_cmd_parser, "output o", "./");
     ap_set_cmd_callback(pack_cmd_parser, PackCmdCallback);
+
+    ArgParser *build_cmd_parser = ap_new_cmd(parser, "build");
+    if (!build_cmd_parser) {
+        return 1;
+    }
+
+    ap_set_helptext(build_cmd_parser, "usage: kiso build <path> <output>\n"
+                                     "\n"
+                                     "Description:\n"
+                                     "   Construct a portable executable that runs .kiso file\n"
+                                     "   for the current environment (CPU Architecture, OS, etc).\n"
+                                     "   The output must be a file path ideally with a file extension\n"
+                                     "   used by the OS (e.g., Windows having .exe, Linux having none)\n"
+                                     "   This will overwrite any existing file.\n"
+                                     "\n"
+                                     "Arguments:\n"
+                                     "   path             Path to the .kiso file\n"
+                                     "   output           Path to the output file\n"
+                                     "\n"
+                                     "Options:\n"
+                                     "   none");
+    ap_set_cmd_callback(build_cmd_parser, BuildCmdCallback);
 
     if (!ap_parse(parser, argc, argv)) {
         return 1;

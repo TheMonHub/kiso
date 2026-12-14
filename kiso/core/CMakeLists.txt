@@ -23,10 +23,23 @@ add_library(KisoCore STATIC
         include/kiso/app.h
 )
 
-target_link_libraries(KisoCore PUBLIC
-        KisoShared
-        ${tinycthread_TARGET}
-)
+if(TERMUX)
+    find_library(AndroidLibM
+            NAMES m
+            PATHS /system/lib
+            REQUIRED
+    )
+    target_link_libraries(KisoCore PUBLIC
+            KisoShared
+            ${tinycthread_TARGET}
+            ${AndroidLibM}
+    )
+else()
+    target_link_libraries(KisoCore PUBLIC
+            KisoShared
+            ${tinycthread_TARGET}
+    )
+endif()
 
 target_include_directories(KisoCore PRIVATE
         src

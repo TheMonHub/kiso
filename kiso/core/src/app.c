@@ -9,6 +9,7 @@
 #include <signal.h>
 
 #include "kiso/kaf.h"
+#include "kiso/kiso_magic.h"
 #include "kiso/osal.h"
 #include "kiso/verify.h"
 
@@ -176,6 +177,7 @@ static int LuaKisoReadKaf(lua_State *state) {
     return 1;
 }
 
+// This is a very shitty way of handling temporary library file.
 static int LuaKisoGetLibRealPathStepOne(lua_State *state) {
     const char *path = luaL_checkstring(state, 1);
 
@@ -434,6 +436,14 @@ int RunApplication(mz_zip_archive *kaf, const int argc, char *argv[]) {
     }
 
     const auto manifest = (KisoManifest*) manifest_data;
+
+    if (memcmp(manifest->indent.magic, kiso_magic, 5)) {
+        return -4;
+    }
+    if (manifest->indent.version != kKisoVersion1) {
+        return -4;
+    }
+
     if (VerifyEntryPoint(manifest->entry_point) == false) {
         mz_free(manifest_data);
         return -4;

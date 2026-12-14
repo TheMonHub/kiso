@@ -64,6 +64,8 @@ add_library(KisoShared STATIC
         include/kiso/osal.h
         src/yaml_conf_parser.c
         src/osal.c
+        include/kiso/kiso_magic.h
+        include/kiso/runtime_footer.h
 )
 
 target_include_directories(KisoShared PUBLIC

@@ -24,7 +24,7 @@ static int PackCmdCallback(char *cmd_name, ArgParser *cmd_parser) {
     const bool is_verbose = ap_found(cmd_parser, "verbose");
 
     const char *output = ap_get_str_value(cmd_parser, "output");
-    size_t output_len = strlen(output);
+    const size_t output_len = strlen(output);
 
     const char *path = ".";
 
@@ -35,7 +35,7 @@ static int PackCmdCallback(char *cmd_name, ArgParser *cmd_parser) {
     const size_t config_str_size = strlen(path) + sizeof("/kiso.yaml");
     char *config_path = malloc(config_str_size);
 
-    if (config_path == NULL) {
+    if (config_path == nullptr) {
         fprintf(stderr, "error: Failed to allocate memory for config path\n");
         return 1;
     }
@@ -47,7 +47,7 @@ static int PackCmdCallback(char *cmd_name, ArgParser *cmd_parser) {
     FILE *project_conf_file = fopen(config_path, "r");
     free(config_path);
 
-    if (project_conf_file == NULL) {
+    if (project_conf_file == nullptr) {
         fprintf(stderr, "error: Failed to open kiso.yaml\n");
         return 1;
     }

@@ -86,4 +86,5 @@ add_subdirectory(_deps/args)
 
 add_subdirectory(kiso/shared)
 add_subdirectory(kiso/core)
+add_subdirectory(kiso/runtime)
 add_subdirectory(kiso/cli)

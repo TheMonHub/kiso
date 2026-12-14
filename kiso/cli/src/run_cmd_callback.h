@@ -8,8 +8,6 @@
 #include "kiso/app.h"
 #include "kiso/kaf.h"
 
-// TODO: Implement .kiso file loading
-
 static int RunCmdCallback(char *cmd_name, ArgParser *cmd_parser) {
     const int args_i = ap_count_args(cmd_parser);
 

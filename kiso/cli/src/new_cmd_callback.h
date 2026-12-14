@@ -121,7 +121,6 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
         return 1;
     }
 
-    // TODO: Maybe check if it's empty instead of only that it exists.
     if (GetPathType(arg) != kPathNotFound) {
         fprintf(stderr, "error: Directory already exists\n");
         return 1;
