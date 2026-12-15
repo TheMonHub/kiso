@@ -43,7 +43,7 @@ static int BuildCmdCallback(char *cmd_name, ArgParser *cmd_parser) {
         return 1;
     }
 
-    if (args_i <= 0) {
+    if (args_i <= 1) {
         fprintf(stderr, "error: Too few arguments\n");
         return 1;
     }
