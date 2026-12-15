@@ -19,6 +19,9 @@ function kiso.callbacks.onError(msg)
     kiso.exit(1)
 end
 
+package.path = ""
+package.cpath = ""
+
 kiso.path = table.concat({
   "src/?.lua",
   "src/?/init.lua",

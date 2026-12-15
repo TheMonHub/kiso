@@ -19,9 +19,9 @@ Search Paths
 ------------
 
 * `package.cpath`: Looks for native libraries inside your app's KAF
-  file.
+  file. KISO sets this field to empty.
 * `package.path`: Looks for Lua files (`.lua`) and bytecode
-  (`.luac`) inside your app's KAF file.
+  (`.luac`) inside your app's KAF file. KISO sets this field to empty.
 * `kiso.path`: Module search paths inside the current KAF (like
   `package.path`, scoped to the KAF).
 * `kiso.cpath`: Native library search paths inside the current KAF
@@ -30,7 +30,9 @@ Search Paths
 Loading Modules
 ---------------
 
-KISO updates Lua's `require()` to read from your KAF file:
+KISO updates Lua's `require()` to read from your KAF file from the
+path set in kiso.path and kiso.cpath. By default, the path are set
+to:
 
 * `code/` — Your app's Lua files. File extensions (or anything
   after `.`) are stripped, so `src/main.lua` becomes `code/main`.
@@ -68,11 +70,11 @@ Folder Mapping in KAF
 
 Packing a project renames top-level folders inside the KAF file:
 
-| Project Folder | KAF Folder | Example |
-| --- | --- | --- |
-| `src/` | `code/` | `src/main.lua` -> `code/main` |
-| `assets/` | `data/` | `assets/image.png` -> `data/image.png` |
-| `lua_modules/` | `lib/` | `lua_modules/...` -> `lib/...` |
+| Project Folder | KAF Folder | Example                                |
+| -------------- | ---------- | -------------------------------------- |
+| `src/`         | `code/`    | `src/main.lua` -> `code/main`          |
+| `assets/`      | `data/`    | `assets/image.png` -> `data/image.png` |
+| `lua_modules/` | `lib/`     | `lua_modules/...` -> `lib/...`         |
 
 At runtime, use the KAF folder paths, not the original project
 folder names.
