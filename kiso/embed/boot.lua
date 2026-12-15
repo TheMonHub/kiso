@@ -23,8 +23,8 @@ package.path = ""
 package.cpath = ""
 
 kiso.path = table.concat({
-  "src/?.lua",
-  "src/?/init.lua",
+  "src/?",
+  "src/?/init",
   "lib/share/lua/5.1/?.lua",
   "lib/share/lua/5.1/?/init.lua"
 }, ";")
