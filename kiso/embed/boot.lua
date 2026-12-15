@@ -45,7 +45,7 @@ local function searchKaf(name, path_templates)
   for template in string.gmatch(path_templates, "[^;]+") do
     local filepath = string.gsub(template, "%?", modpath)
     local buf = kiso.readKaf(filepath)
-    if buf != nil then
+    if buf ~= nil then
       return buf, filepath
     end
     err = err .. "\n\tno file '" .. filepath .. "' in KAF"
