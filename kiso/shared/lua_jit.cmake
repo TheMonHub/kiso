@@ -10,13 +10,6 @@ FetchContent_Declare(
         GIT_SHALLOW TRUE
 )
 
-FetchContent_Declare(
-        luajit_host
-        GIT_REPOSITORY https://github.com/LuaJIT/LuaJIT.git
-        GIT_TAG v2.1
-        GIT_SHALLOW TRUE
-)
-
 cmake_policy(SET CMP0169 OLD)
 
 FetchContent_GetProperties(luajit_target)
@@ -24,18 +17,23 @@ if(NOT luajit_target_POPULATED)
     FetchContent_Populate(luajit_target)
 endif()
 
-if(NOT MSVC)
+set(LUAJIT_SRC "${luajit_target_SOURCE_DIR}/src")
+set(LUAJIT_INCLUDE_DIR "${LUAJIT_SRC}")
+
+if(CMAKE_CROSSCOMPILING AND NOT MSVC)
+    FetchContent_Declare(
+            luajit_host
+            GIT_REPOSITORY https://github.com/LuaJIT/LuaJIT.git
+            GIT_TAG v2.1
+            GIT_SHALLOW TRUE
+    )
     FetchContent_GetProperties(luajit_host)
     if(NOT luajit_host_POPULATED)
         FetchContent_Populate(luajit_host)
     endif()
-endif()
-
-set(LUAJIT_SRC "${luajit_target_SOURCE_DIR}/src")
-set(LUAJIT_INCLUDE_DIR "${LUAJIT_SRC}")
-
-if(NOT MSVC)
     set(LUAJIT_HOST_SRC "${luajit_host_SOURCE_DIR}/src")
+else()
+    set(LUAJIT_HOST_SRC "${luajit_target_SOURCE_DIR}/src")
 endif()
 
 execute_process(
@@ -63,7 +61,6 @@ else()
     set(LUAJIT_EXEC "${LUAJIT_SRC}/luajit")
 
     if(CMAKE_CROSSCOMPILING AND WIN32)
-
         set(LUAJIT_BUILD_ARGS
                 BUILDMODE=static
                 HOST_CC=cc
@@ -99,7 +96,7 @@ add_custom_target(luajit_build
         "${LUAJIT_EXEC}"
 )
 
-if(MSVC)
+if(NOT CMAKE_CROSSCOMPILING OR MSVC)
     set(LUAJIT_HOST_EXEC "${LUAJIT_EXEC}")
 
     add_custom_target(luajit_host_build)

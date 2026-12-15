@@ -103,19 +103,23 @@ function kiso.readKaf(path) end
 ---
 --- This is useful when loading native libraries, as native library loaders generally require a filesystem path.
 ---
---- The extracted file is not automatically finalized. You must call
---- `kiso.getLibRealPathStepTwo` when it is linked.
----
 --- Returns nil if the file cannot be found, extracted, or written.
 --- @param path string Path to the native library inside the KAF.
---- @return string|nil realPath Absolute filesystem path to the extracted library.
-function kiso.getLibRealPathStepOne(path) end
+--- @return string|nil path Absolute filesystem path to the extracted library.
+function kiso.getLibRealPath(path) end
 
---- Finalizes a temporary native library file previously created by `kiso.getLibRealPathStepOne`.
+--- Gets current working directory.
 ---
---- This removes the temporary file where supported by the operating system.
---- @param realPath string Filesystem path returned by getLibRealPathStepOne.
-function kiso.getLibRealPathStepTwo(realPath) end
+--- Returns nil on failure.
+--- @return string|nil path Path to current working directory.
+function kiso.getCurrentWorkingDirectory() end
+
+--- Sets current working directory.
+---
+--- Returns the path parameter on success and nil on failure.
+--- @param path string Path to set the current working directory to.
+--- @return string|nil path Path to new current working directory.
+function kiso.setCurrentWorkingDirectory(path) end
 
 --- Defines the search paths used to locate modules within the current KAF.
 --- Works similarly to Lua's package.path, but searches inside the current KAF instead.

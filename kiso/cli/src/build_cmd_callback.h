@@ -17,7 +17,7 @@
 #endif
 
 static constexpr unsigned char runtime_bin[] = {
-#embed "kiso_runtime"
+#embed "kiso_runtime" // NOLINT(bugprone-string-literal-with-embedded-nul)
 };
 
 #define CHUNK_SIZE 65536

@@ -19,9 +19,17 @@
 
 #define CREATE_DIR(path) (_mkdir(path) == 0)
 
+#define getcwd _getcwd
+#define chdir _chdir
+#define KISO_PATH_MAX _MAX_PATH
+
 #else
 
 #include <sys/stat.h>
+#include <unistd.h>
+#include <limits.h>
+
+#define KISO_PATH_MAX PATH_MAX
 
 #define CREATE_DIR(path) (mkdir(path, 0700) == 0)
 
@@ -68,11 +76,6 @@ static KisoPathType GetPathType(const char *path) {
 }
 
 FILE *CreateTempSharedLib(char *out_path, size_t path_size);
-
-#ifndef _WIN32
-void FinalizeTempSharedLib(const char *path);
-#else
-#define FinalizeTempSharedLib(path)
-#endif
+void CleanupTempSharedLibs();
 
 #endif // OSAL_H

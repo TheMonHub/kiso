@@ -98,8 +98,7 @@ static int LuaKisoExit(lua_State *state) {
     const long long exit_code = luaL_checkinteger(state, 1);
 
     if (exit_code < INT_MIN || exit_code > INT_MAX) {
-        return luaL_error(state, "Exit code must not be outside the range of %d to %d",
-                          INT_MIN, INT_MAX);
+        return luaL_error(state, "Exit code must not be outside the range of %d to %d", INT_MIN, INT_MAX);
     }
 
     const int base_top = lua_gettop(state);
@@ -177,8 +176,7 @@ static int LuaKisoReadKaf(lua_State *state) {
     return 1;
 }
 
-// This is a very shitty way of handling temporary library file.
-static int LuaKisoGetLibRealPathStepOne(lua_State *state) {
+static int LuaKisoGetLibRealPath(lua_State *state) {
     const char *path = luaL_checkstring(state, 1);
 
     size_t filesize = 0;
@@ -208,7 +206,6 @@ static int LuaKisoGetLibRealPathStepOne(lua_State *state) {
     mz_free(kaf_file);
 
     if (written != filesize || fflush(fp) != 0) {
-        FinalizeTempSharedLib(real_path);
         lua_pushnil(state);
         return 1;
     }
@@ -217,13 +214,26 @@ static int LuaKisoGetLibRealPathStepOne(lua_State *state) {
     return 1;
 }
 
-static int LuaKisoGetLibRealPathStepTwo(lua_State *state) {
+static int LuaKisoGetCurrentWorkingDirectory(lua_State *state) {
+    char cwd[KISO_PATH_MAX];
+    if (getcwd(cwd, sizeof(cwd)) != nullptr) {
+        lua_pushstring(state, cwd);
+        return 1;
+    }
+    return 0;
+}
+
+static int LuaKisoSetCurrentWorkingDirectory(lua_State *state) {
     const char *path = luaL_checkstring(state, 1);
 
-    FinalizeTempSharedLib(path);
+    if (chdir(path) == 0) {
+        lua_pushstring(state, path);
+        return 1;
+    }
 
     return 0;
 }
+
 
 void HandleLuaError(lua_State *state) {
     const char *error_message = lua_tostring(state, -1);
@@ -396,11 +406,14 @@ static int SetupAppEnvironment(lua_State *state) {
     lua_pushcfunction(state, LuaKisoKill);
     lua_setfield(state, -2, "kill");
 
-    lua_pushcfunction(state, LuaKisoGetLibRealPathStepOne);
-    lua_setfield(state, -2, "getLibRealPathStepOne");
+    lua_pushcfunction(state, LuaKisoGetLibRealPath);
+    lua_setfield(state, -2, "getLibRealPath");
 
-    lua_pushcfunction(state, LuaKisoGetLibRealPathStepTwo);
-    lua_setfield(state, -2, "getLibRealPathStepTwo");
+    lua_pushcfunction(state, LuaKisoGetCurrentWorkingDirectory);
+    lua_setfield(state, -2, "getCurrentWorkingDirectory");
+
+    lua_pushcfunction(state, LuaKisoSetCurrentWorkingDirectory);
+    lua_setfield(state, -2, "setCurrentWorkingDirectory");
 
     lua_setglobal(state, "kiso");
 
@@ -517,6 +530,8 @@ int RunApplication(mz_zip_archive *kaf, const int argc, char *argv[]) {
 
         (void)thrd_sleep(&ts, NULL);
     }
+
+    CleanupTempSharedLibs();
 
     return GetCurrentExitCode();
 }

@@ -17,8 +17,36 @@
 #define secure_getenv(name) getenv(name)
 #endif
 
-// Windows: Nothing needed to be done. (I hope Windows close the file handle on program exit automatically....)
-// POSIX: Uses unlink() to remove the file after use.
+typedef struct TempFile {
+    char *path;
+    FILE *file;
+} TempFile;
+
+static TempFile *g_temp_lib_files = nullptr;
+static size_t g_temp_lib_count = 0;
+static size_t g_temp_lib_capacity = 0;
+
+static int TrackTempLib(FILE *file, const char *path) {
+    if (g_temp_lib_count == g_temp_lib_capacity) {
+        const size_t new_capacity = g_temp_lib_capacity ? g_temp_lib_capacity * 2 : 4;
+
+        TempFile *new_files = realloc(g_temp_lib_files, new_capacity * sizeof(TempFile));
+
+        if (!new_files) {
+            return 1;
+        }
+
+        g_temp_lib_files = new_files;
+        g_temp_lib_capacity = new_capacity;
+    }
+
+    char *path_copy = strdup(path);
+
+    g_temp_lib_files[g_temp_lib_count++].path = path_copy;
+    g_temp_lib_files[g_temp_lib_count++].file = file;
+    return 0;
+}
+
 FILE *CreateTempSharedLib(char *out_path, size_t path_size) {
 #ifdef _WIN32
     char temp_dir[MAX_PATH];
@@ -55,6 +83,12 @@ FILE *CreateTempSharedLib(char *out_path, size_t path_size) {
         _close(fd);
         return nullptr;
     }
+
+    if (TrackTempLib(fp, out_path)) {
+        fclose(fp);
+        return nullptr;
+    }
+
     return fp;
 #else
     const char *tmp_dir = secure_getenv("TMPDIR");
@@ -62,18 +96,12 @@ FILE *CreateTempSharedLib(char *out_path, size_t path_size) {
         tmp_dir = P_tmpdir;
     }
 
-#ifdef __APPLE__
-    const char *ext = ".dylib";
-#else
-    const char *ext = ".so";
-#endif
-
-    const int written = snprintf(out_path, path_size, "%s/kiso_lib_XXXXXX%s", tmp_dir, ext);
+    const int written = snprintf(out_path, path_size, "%s/kiso_lib_XXXXXX", tmp_dir);
     if (written < 0 || (size_t)written >= path_size) {
         return nullptr;
     }
 
-    const int fd = mkstemps(out_path, (int)strlen(ext));
+    const int fd = mkstemp(out_path);
     if (fd == -1) {
         return nullptr;
     }
@@ -90,14 +118,28 @@ FILE *CreateTempSharedLib(char *out_path, size_t path_size) {
         unlink(out_path);
         return nullptr;
     }
+
+    if (TrackTempLib(fp, out_path)) {
+        fclose(fp);
+        unlink(out_path);
+        return nullptr;
+    }
     return fp;
 #endif
 }
 
+void CleanupTempSharedLibs() {
+    for (size_t i = 0; i < g_temp_lib_count; i++) {
+        fclose(g_temp_lib_files[i].file);
 #ifndef _WIN32
-void FinalizeTempSharedLib(const char *path) {
-    if (path && path[0] != '\0') {
-        unlink(path);
-    }
-}
+        unlink(g_temp_lib_files[i].path);
 #endif
+        free(g_temp_lib_files[i].path);
+    }
+
+    free(g_temp_lib_files);
+
+    g_temp_lib_files = nullptr;
+    g_temp_lib_count = 0;
+    g_temp_lib_capacity = 0;
+}

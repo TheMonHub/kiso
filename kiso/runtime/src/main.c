@@ -29,7 +29,7 @@ int main(int argc, char **argv)
     fseek(fp, -(long)sizeof(KisoRuntimeFooter), SEEK_END);
     fread(&footer, sizeof(footer), 1, fp);
 
-    if (memcmp(footer.magic, kiso_magic, 8) != 0) {
+    if (memcmp(footer.magic, kiso_magic, 5) != 0) {
         fclose(fp);
         fprintf(stderr, "init error: Magic number mismatch\n");
         return 1;
