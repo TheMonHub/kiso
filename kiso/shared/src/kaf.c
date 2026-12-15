@@ -45,7 +45,6 @@ static int AddArchiveBuffer(mz_zip_archive *zip, const char *path, const void *b
     return 0;
 }
 
-// Duplicate code go brr
 static int AddDirectoryEntry(mz_zip_archive *zip, const char *archive_path, bool is_verbose) {
     const size_t len = strlen(archive_path);
     char *directory_path = malloc(len + 2);
@@ -71,14 +70,8 @@ static int AddDirectoryEntry(mz_zip_archive *zip, const char *archive_path, bool
 }
 
 static bool ShouldSkipArchivePath(const char *archive_path) {
-    if (strcmp(archive_path, "lib/bin") == 0 ||
-        strncmp(archive_path, "lib/bin/", 8) == 0) {
-        return true;
-        }
-
-    const char *rocks_path = "lib/lib/luarocks/rocks-5.1";
-
-    if (strcmp(archive_path, rocks_path) == 0 || strncmp(archive_path, "lib/lib/luarocks/rocks-5.1/", 27) == 0) {
+    if (strncmp(archive_path, "lib/bin", 7) == 0 ||
+        strncmp(archive_path, "lib/lib/luarocks", 16) == 0) {
         return true;
     }
 
