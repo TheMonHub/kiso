@@ -1,5 +1,5 @@
 KISO Archive Format
--------------------
+===================
 
 KISO Archive Format (.kiso) or simply KAF bundles a KISO application 
 into a single file which then can be distributed and run on any
