@@ -71,7 +71,7 @@ static int PackCmdCallback(char *cmd_name, ArgParser *cmd_parser) {
             fprintf(stderr, "error: Failed to allocate memory for output path\n");
             return 1;
         }
-        snprintf(out_path, out_path_size, "%s%s.kiso", out_path, project_conf.name);
+        snprintf(out_path, out_path_size, "%s%s.kiso", output, project_conf.name);
     } else {
         out_path = strdup(output);
         if (out_path == nullptr) {
