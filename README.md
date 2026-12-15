@@ -1,5 +1,5 @@
 KISO
-----
+====
 
 KISO is an application framework you can use to make all sorts of software
 in lua, from games to tools. KISO is and will always be FOSS.
