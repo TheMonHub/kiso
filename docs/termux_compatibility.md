@@ -1,5 +1,5 @@
-Termux compatibility
---------------------
+Termux Compatibility
+====================
 
 Since this project compiles external libraries from source instead of Termux's package manager `pkg` and their provided 
 packages.
