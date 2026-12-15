@@ -437,7 +437,7 @@ int RunApplication(mz_zip_archive *kaf, const int argc, char *argv[]) {
 
     const auto manifest = (KisoManifest*) manifest_data;
 
-    if (memcmp(manifest->indent.magic, kiso_magic, 5)) {
+    if (memcmp(manifest->indent.magic, kiso_magic, 5) != 0) {
         return -4;
     }
     if (manifest->indent.version != kKisoVersion1) {

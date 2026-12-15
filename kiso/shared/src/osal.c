@@ -73,7 +73,7 @@ FILE *CreateTempSharedLib(char *out_path, size_t path_size) {
         return nullptr;
     }
 
-    const int fd = mkstemps(out_path, strlen(ext));
+    const int fd = mkstemps(out_path, (int)strlen(ext));
     if (fd == -1) {
         return nullptr;
     }
