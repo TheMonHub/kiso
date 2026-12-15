@@ -80,9 +80,9 @@ local function kafNativeLoader(name)
         realPath,
         "luaopen_" .. name:gsub("%.", "_")
     )
+    kiso.getLibRealPathStepTwo(realPath)
 
     if not loader then
-        kiso.getLibRealPathStepTwo(realPath)
         return "\n\tunable to load '" .. err .. "': " .. tostring(loadErr)
     end
 
