@@ -54,15 +54,12 @@ add_library(KisoShared STATIC
         src/time.c
         include/kiso/time.h
         include/kiso/kaf.h
-        include/kiso/yaml_conf_parser.h
         src/verify.c
         include/kiso/verify.h
-        src/kaf.c
         src/common.c
         src/clua.c
         include/kiso/clua.h
         include/kiso/osal.h
-        src/yaml_conf_parser.c
         src/osal.c
         include/kiso/kiso_magic.h
         include/kiso/runtime_footer.h

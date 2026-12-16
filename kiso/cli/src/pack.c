@@ -1,6 +1,8 @@
 // Copyright 2026 Podchara Phanthakhot
 // SPDX-License-Identifier: Apache-2.0
 
+#include "pack.h"
+
 #include "kiso/kaf.h"
 
 #include <stdio.h>
@@ -10,6 +12,7 @@
 #include <sys/stat.h>
 #include <dirent.h>
 
+#include "hook.h"
 #include "kiso/common.h"
 #include "kiso/kiso_magic.h"
 #include "kiso/osal.h"
@@ -374,6 +377,21 @@ int PackProject(const char *path, const char *out_path, const KisoConfig *projec
     mz_zip_archive zip = {0};
     bool archive_opened = false;
 
+    char *temp_path = JoinPath(path, "hook.lua");
+
+    if (temp_path == nullptr) {
+        fprintf(stderr, "error: Failed to allocate memory for project hook path\n");
+        goto cleanup;
+    }
+
+    if (GetPathType(temp_path) == kPathFile) {
+        LOG_VERBOSE(is_verbose, "Found project's hook.lua at '%s'", out_path);
+        if (RunPackHook(path, temp_path)) {
+            fprintf(stderr, "error: Pack hook failed to run\n");
+            goto cleanup;
+        }
+    }
+
     LOG_VERBOSE(is_verbose, "Creating ZIP archive at '%s'", out_path);
 
     if (!mz_zip_writer_init_file(&zip, out_path, 0)) {
@@ -390,6 +408,7 @@ int PackProject(const char *path, const char *out_path, const KisoConfig *projec
     result = 0;
 
 cleanup:
+    free(temp_path);
     if (archive_opened) {
         LOG_VERBOSE(is_verbose, "Finalizing and closing archive");
 

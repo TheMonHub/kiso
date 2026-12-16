@@ -1,7 +1,7 @@
 // Copyright 2026 Podchara Phanthakhot
 // SPDX-License-Identifier: Apache-2.0
 
-#include "kiso/yaml_conf_parser.h"
+#include "yaml_conf_parser.h"
 
 #include <stdlib.h>
 #include <string.h>

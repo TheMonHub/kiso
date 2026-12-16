@@ -4,6 +4,12 @@ add_executable(KisoCli
         src/run_cmd_callback.h
         src/pack_cmd_callback.h
         src/build_cmd_callback.h
+        src/pack.c
+        src/pack.h
+        src/yaml_conf_parser.c
+        src/yaml_conf_parser.h
+        src/hook.c
+        src/hook.h
 )
 
 set_target_properties(KisoCli PROPERTIES OUTPUT_NAME "kiso")
