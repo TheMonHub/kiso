@@ -341,6 +341,34 @@ static int NewCmdCallback(char* cmd_name, ArgParser* cmd_parser) {
     }
     free(temp);
 
+    constexpr char hook_lua_dat[] = {
+#embed "hook.lua"
+    };
+
+    temp = JoinPath(arg, "hook.lua");
+    if (temp == nullptr) {
+        return 1;
+    }
+    if (!KisoCreateFile(temp, hook_lua_dat, sizeof(hook_lua_dat), is_dry_run, is_verbose)) {
+        free(temp);
+        return 1;
+    }
+    free(temp);
+
+    constexpr char git_ignore_dat[] = {
+#embed ".gitignore"
+    };
+
+    temp = JoinPath(arg, ".gitignore");
+    if (temp == nullptr) {
+        return 1;
+    }
+    if (!KisoCreateFile(temp, git_ignore_dat, sizeof(git_ignore_dat), is_dry_run, is_verbose)) {
+        free(temp);
+        return 1;
+    }
+    free(temp);
+
     return 0;
 }
 

@@ -10,6 +10,7 @@ add_executable(KisoCli
         src/yaml_conf_parser.h
         src/hook.c
         src/hook.h
+        src/update_cmd_callback.h
 )
 
 set_target_properties(KisoCli PROPERTIES OUTPUT_NAME "kiso")

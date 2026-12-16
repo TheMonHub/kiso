@@ -6,6 +6,7 @@
 #include <args.h>
 #include "kiso/version.h"
 #include "new_cmd_callback.h"
+#include "update_cmd_callback.h"
 #include "run_cmd_callback.h"
 #include "pack_cmd_callback.h"
 #include "build_cmd_callback.h"
@@ -38,6 +39,7 @@ int main(const int argc, char *argv[]) {
                             "\n"
                             "Available commands:\n"
                             "   new        Create a new project\n"
+                            "   update     Update the project's .kiso directory\n"
                             "   run        Run a project from a folder or .kiso file\n"
                             "   pack       Pack a project into a .kiso file\n"
                             "   build      Build a project from a .kiso file\n"
@@ -55,7 +57,7 @@ int main(const int argc, char *argv[]) {
         return 1;
     }
 
-    ap_set_helptext(version_cmd_parser, "usage: kiso version\n"
+    ap_set_helptext(version_cmd_parser, "usage: kiso version [-b | --build]\n"
                                         "\n"
                                         "Description:\n"
                                         "   Show the current version of KISO\n"
@@ -70,7 +72,7 @@ int main(const int argc, char *argv[]) {
         return 1;
     }
 
-    ap_set_helptext(new_cmd_parser, "usage: kiso new <name>\n"
+    ap_set_helptext(new_cmd_parser, "usage: kiso new [-n | --dry-run] [-v | --verbose] <name>\n"
                                     "\n"
                                     "Description:\n"
                                     "   Create a new project.\n"
@@ -86,6 +88,29 @@ int main(const int argc, char *argv[]) {
     ap_add_flag(new_cmd_parser, "n dry-run");
     ap_add_flag(new_cmd_parser, "v verbose");
     ap_set_cmd_callback(new_cmd_parser, NewCmdCallback);
+
+    ArgParser *update_cmd_parser = ap_new_cmd(parser, "update");
+    if (!update_cmd_parser) {
+        return 1;
+    }
+
+    ap_set_helptext(new_cmd_parser, "usage: kiso update [-n | --dry-run] [-v | --verbose] <path>\n"
+                            "\n"
+                            "Description:\n"
+                            "   Update the project's KISO configuration files.\n"
+                            "   Creates the .kiso directory if it does not exist and\n"
+                            "   overwrites existing KISO Lua definitions and the\n"
+                            "   kiso.yaml schema with the versions this KISO cli has.\n"
+                            "\n"
+                            "Arguments:\n"
+                            "   path           Path to the project\n"
+                            "\n"
+                            "Options:\n"
+                            "   -n, --dry-run  Do not create any files and directories\n"
+                            "   -v, --verbose  Print verbose output");
+    ap_add_flag(update_cmd_parser, "n dry-run");
+    ap_add_flag(update_cmd_parser, "v verbose");
+    ap_set_cmd_callback(update_cmd_parser, UpdateCmdCallback);
 
     ArgParser *run_cmd_parser = ap_new_cmd(parser, "run");
     if (!run_cmd_parser) {
@@ -114,7 +139,7 @@ int main(const int argc, char *argv[]) {
         return 1;
     }
 
-    ap_set_helptext(pack_cmd_parser, "usage: kiso pack [<path>] [-o <output>]\n"
+    ap_set_helptext(pack_cmd_parser, "usage: kiso pack [-v | --verbose] [<path>] [-o <output> | --output <output>]\n"
                                          "\n"
                                          "Description:\n"
                                          "   Pack a KISO project from the given path.\n"

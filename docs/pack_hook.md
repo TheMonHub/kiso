@@ -38,7 +38,7 @@ local packages = {
 }
 
 for _, pkg in ipairs(packages) do
-    local res = os.execute('luarocks install ' .. pkg)
+    res = os.execute('luarocks install ' .. pkg)
     if res ~= true and res ~= 0 then
         error("Failed to install: " .. pkg)
     end
