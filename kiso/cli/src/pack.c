@@ -385,7 +385,7 @@ int PackProject(const char *path, const char *out_path, const KisoConfig *projec
     }
 
     if (GetPathType(temp_path) == kPathFile) {
-        LOG_VERBOSE(is_verbose, "Found project's hook.lua at '%s'", out_path);
+        LOG_VERBOSE(is_verbose, "Found project's hook.lua at '%s'", temp_path);
         if (RunPackHook(path, temp_path)) {
             fprintf(stderr, "error: Pack hook failed to run\n");
             goto cleanup;
@@ -441,6 +441,21 @@ int PackProjectToBuffer(const char *path, char **buffer_out, size_t *buffer_size
     *buffer_out = nullptr;
     *buffer_size = 0;
 
+    char *temp_path = JoinPath(path, "hook.lua");
+
+    if (temp_path == nullptr) {
+        fprintf(stderr, "error: Failed to allocate memory for project hook path\n");
+        goto cleanup;
+    }
+
+    if (GetPathType(temp_path) == kPathFile) {
+        LOG_VERBOSE(is_verbose, "Found project's hook.lua at '%s'", temp_path);
+        if (RunPackHook(path, temp_path)) {
+            fprintf(stderr, "error: Pack hook failed to run\n");
+            goto cleanup;
+        }
+    }
+
     LOG_VERBOSE(is_verbose, "Creating ZIP archive in memory");
 
     if (!mz_zip_writer_init_heap(&zip, 0, 0)) {
@@ -462,6 +477,7 @@ int PackProjectToBuffer(const char *path, char **buffer_out, size_t *buffer_size
     result = 0;
 
 cleanup:
+    free(temp_path);
     if (archive_opened) {
         if (!mz_zip_writer_end(&zip)) {
             fprintf(stderr, "error: Failed to close memory archive\n");
