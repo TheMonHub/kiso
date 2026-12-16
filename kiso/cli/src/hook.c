@@ -7,10 +7,22 @@
 #include <lauxlib.h>
 #include <lualib.h>
 
+#include "kiso/osal.h"
+
 int RunPackHook(const char *project_dir, const char *pack_hook_path) {
+    char cwd[KISO_PATH_MAX];
+    if (getcwd(cwd, sizeof(cwd)) == nullptr) {
+        return 1;
+    }
+
+    if (chdir(project_dir) != 0) {
+        return 1;
+    }
+
     lua_State *state = luaL_newstate();
     if (state == NULL) {
         fprintf(stderr, "Failed to create Lua state\n");
+        chdir(cwd);
         return 1;
     }
 
@@ -22,8 +34,10 @@ int RunPackHook(const char *project_dir, const char *pack_hook_path) {
         fprintf(stderr, "Lua error: %s\n", err ? err : "unknown error");
         lua_pop(state, 1);
         lua_close(state);
+        chdir(cwd);
         return 1;
     }
     lua_close(state);
+    chdir(cwd);
     return 0;
 }
