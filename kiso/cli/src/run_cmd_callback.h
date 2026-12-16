@@ -59,6 +59,7 @@ static int RunCmdCallback(char *cmd_name, ArgParser *cmd_parser) {
             }
             const int status = RunApplication(&kaf, args_i - 1, ap_get_args(cmd_parser) + 1);
             mz_zip_reader_end(&kaf);
+            mz_free(buffer);
             return status;
 }
         case kPathFile:
