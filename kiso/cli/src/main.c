@@ -94,10 +94,11 @@ int main(const int argc, char *argv[]) {
         return 1;
     }
 
-    ap_set_helptext(new_cmd_parser, "usage: kiso update [-n | --dry-run] [-v | --verbose] <path>\n"
+    ap_set_helptext(new_cmd_parser, "usage: kiso update [-n | --dry-run] [-v | --verbose] [<path>]\n"
                             "\n"
                             "Description:\n"
                             "   Update the project's KISO configuration files.\n"
+                            "   Defaults to current directory if not specified.\n"
                             "   Creates the .kiso directory if it does not exist and\n"
                             "   overwrites existing KISO Lua definitions and the\n"
                             "   kiso.yaml schema with the versions this KISO cli has.\n"

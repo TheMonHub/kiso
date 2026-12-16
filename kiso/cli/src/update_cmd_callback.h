@@ -78,19 +78,14 @@ static int UpdateCmdCallback(char *cmd_name, ArgParser *cmd_parser) {
         return 1;
     }
 
-    if (args_i == 0) {
-        fprintf(stderr, "error: Too few arguments\n");
-        return 1;
+    auto arg = ".";
+
+    if (args_i != 0) {
+        arg = TrimView(ap_get_arg_at_index(cmd_parser, 0));
     }
 
     const bool is_dry_run = ap_found(cmd_parser, "dry-run");
     const bool is_verbose = ap_found(cmd_parser, "verbose");
-
-    char *arg = TrimView(ap_get_arg_at_index(cmd_parser, 0));
-
-    if (!VerifyName(arg)) {
-        return 1;
-    }
 
     if (GetPathType(arg) != kPathDirectory) {
         fprintf(stderr, "error: Project directory does not exist\n");
