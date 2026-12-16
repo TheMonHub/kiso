@@ -23,26 +23,6 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(miniz)
 
 # --------------------------------------------------
-# LibYAML
-# --------------------------------------------------
-
-# Prevent the declaration of install() in libyaml's CMakeLists.txt
-FetchContent_Declare(
-        libyaml
-        GIT_REPOSITORY https://github.com/yaml/libyaml.git
-        GIT_TAG 0.2.7
-
-        PATCH_COMMAND
-        bash -c
-        "git apply --check '${CMAKE_CURRENT_SOURCE_DIR}/libyaml-no-install.patch' &&
-         git apply '${CMAKE_CURRENT_SOURCE_DIR}/libyaml-no-install.patch' ||
-         git apply --reverse --check '${CMAKE_SOURCE_DIR}/libyaml-no-install.patch'"
-)
-
-set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
-FetchContent_MakeAvailable(libyaml)
-
-# --------------------------------------------------
 # KISO
 # --------------------------------------------------
 
@@ -72,7 +52,6 @@ target_include_directories(KisoShared PUBLIC
 target_link_libraries(KisoShared PUBLIC
         miniz
         LuaJIT::LuaJIT
-        yaml
 )
 
 target_compile_options(KisoShared PUBLIC
