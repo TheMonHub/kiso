@@ -26,8 +26,7 @@ int RunPackHook(const char *project_dir, const char *pack_hook_path) {
         return 1;
     }
 
-    lua_pushstring(state, project_dir);
-    lua_setglobal(state, "projectRootDir");
+    luaL_openlibs(state);
 
     if (luaL_dofile(state, pack_hook_path) != LUA_OK) {
         const char *err = lua_tostring(state, -1);
