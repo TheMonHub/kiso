@@ -11,7 +11,7 @@
 
 void HandleLuaError(lua_State *state);
 void HandlePossibleExitRequest(lua_State *state);
-void RunUpdate(lua_State *state, double deltaTime);
+void RunUpdate(lua_State *state, double deltaTime, const char *callbackName);
 
 bool ShouldExit();
 int GetCurrentExitCode();

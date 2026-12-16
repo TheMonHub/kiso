@@ -1,6 +1,8 @@
 kiso.callbacks = {}
 kiso.callbacks.onExit = {}
+kiso.callbacks.preUpdate = {}
 kiso.callbacks.update = {}
+kiso.callbacks.postUpdate = {}
 
 kiso.enum = {}
 

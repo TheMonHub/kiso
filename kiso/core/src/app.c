@@ -315,7 +315,7 @@ void HandlePossibleExitRequest(lua_State *state) {
     g_signal_to_handle = 0;
 }
 
-void RunUpdate(lua_State* state, double deltaTime) {
+void RunUpdate(lua_State* state, double deltaTime, const char *callbackName) {
     if (g_should_exit) {
         return;
     }
@@ -517,7 +517,9 @@ int RunApplication(mz_zip_archive *kaf, const int argc, char *argv[]) {
 
         if (limit_update_rate == 0 || deltaTime >= 1.0 / limit_update_rate) {
             previous_time = current_time;
-            RunUpdate(state, deltaTime);
+            RunUpdate(state, deltaTime, "preUpdate");
+            RunUpdate(state, deltaTime, "update");
+            RunUpdate(state, deltaTime, "postUpdate");
             continue;
         }
 

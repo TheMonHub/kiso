@@ -17,7 +17,22 @@ kiso.callbacks = {}
 --- @type fun(deltaTime: number)[]
 --- Every function in this table gets called from the first to last order repeatedly by KISO right after the main.lua
 --- finished executing. The callbacks will not be called if the program is exiting. deltaTime unit is in second.
+---
+--- It is recommended to use this callback instead of preUpdate or postUpdate as those are intended for libraries and
+--- modules.
 kiso.callbacks.update = {}
+
+--- @type fun(deltaTime: number)[]
+--- The same as update callback but runs before it.
+---
+--- It is advised to insert to the end to prevent the items from shifting and breaking the other libraries and modules.
+kiso.callbacks.preUpdate = {}
+
+--- @type fun(deltaTime: number)[]
+--- The same as update callback but runs after it.
+---
+--- It is advised to insert to the end to prevent the items from shifting and breaking the other libraries and modules.
+kiso.callbacks.postUpdate = {}
 
 --- @type fun(code: integer)[]
 --- Every function in this table gets called from the last to first order when `kiso.exit(code)` is called.
