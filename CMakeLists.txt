@@ -2,11 +2,6 @@ cmake_minimum_required(VERSION 4.4)
 
 if (DEFINED ENV{TERMUX_VERSION})
     set(TERMUX ON)
-    if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
-        if(DEFINED ENV{PREFIX} AND NOT "$ENV{PREFIX}" STREQUAL "")
-            set(CMAKE_INSTALL_PREFIX "$ENV{PREFIX}" CACHE PATH "Install path prefix" FORCE)
-        endif()
-    endif()
 else()
     set(TERMUX OFF)
 endif()
@@ -24,6 +19,14 @@ project(Kiso
         HOMEPAGE_URL https://github.com/TheMonHub/kiso
         LANGUAGES C
 )
+
+if(TERMUX)
+    if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
+        if(DEFINED ENV{PREFIX} AND NOT "$ENV{PREFIX}" STREQUAL "")
+            set(CMAKE_INSTALL_PREFIX "$ENV{PREFIX}" CACHE PATH "Install path prefix" FORCE)
+        endif()
+    endif()
+endif()
 
 set(PROJECT_VERSION_TAG "alpha")
 
