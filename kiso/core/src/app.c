@@ -25,6 +25,9 @@
 
 #include "kiso/version.h"
 
+// I hate Lua stack and I probably messed something up
+// BUT if it works, don't touch it.
+
 static int g_argc = 0;
 static char **g_argv = nullptr;
 
@@ -52,6 +55,12 @@ static int LuaKisoGetVersion(lua_State *state) {
 
     lua_pushinteger(state, kProjectVersionPatch);
     lua_setfield(state, -2, "patch");
+
+    lua_pushstring(state, PROJECT_GIT_COMMIT_HASH_LONG);
+    lua_setfield(state, -2, "gitCommitHash");
+
+    lua_pushstring(state, PROJECT_GIT_BRANCH);
+    lua_setfield(state, -2, "gitBranch");
 
     return 1;
 }
@@ -84,8 +93,7 @@ static int LuaKisoGetMonotonicTime(lua_State *state) {
 }
 
 static int LuaKisoSetLimitCallbacksRate(lua_State *state) {
-    const size_t limit = luaL_checkinteger(state, 1);
-    g_limit_callbacks_rate = (lua_Integer)limit;
+    g_limit_callbacks_rate = luaL_checkinteger(state, 1);
     return 0;
 }
 
@@ -278,6 +286,7 @@ void HandlePossibleExitRequest(lua_State *state) {
     if (!g_signal_to_handle) {
         return;
     }
+    g_signal_to_handle = 0;
 
     lua_getglobal(state, "kiso");
     if (!lua_istable(state, -1)) {
@@ -312,13 +321,9 @@ void HandlePossibleExitRequest(lua_State *state) {
     }
 
     lua_pop(state, 3);
-    g_signal_to_handle = 0;
 }
 
 void RunUpdate(lua_State* state, double deltaTime, const char *callbackName) {
-    if (g_should_exit) {
-        return;
-    }
     const int base_top = lua_gettop(state);
 
     lua_getglobal(state, "kiso");
@@ -332,7 +337,7 @@ void RunUpdate(lua_State* state, double deltaTime, const char *callbackName) {
         return;
     }
 
-    lua_getfield(state, -1, "update");
+    lua_getfield(state, -1, callbackName);
     if (!lua_istable(state, -1)) {
         lua_settop(state, base_top);
         return;
@@ -510,12 +515,15 @@ int RunApplication(mz_zip_archive *kaf, const int argc, char *argv[]) {
 
     while (!ShouldExit()) {
         HandlePossibleExitRequest(state);
+        if (g_should_exit) {
+            break;
+        }
 
         const double current_time = GetMonotonicTime();
         const double deltaTime = current_time - previous_time;
         const double limit_update_rate = GetLimitCallbacksRate();
 
-        if (limit_update_rate == 0 || deltaTime >= 1.0 / limit_update_rate) {
+        if (limit_update_rate <= 0 || deltaTime >= 1.0 / limit_update_rate) {
             previous_time = current_time;
             RunUpdate(state, deltaTime, "preUpdate");
             RunUpdate(state, deltaTime, "update");

@@ -53,7 +53,7 @@ kiso.callbacks.onExitRequest = nil
 --- @type fun(errorMessage: string)
 kiso.callbacks.onError = nil
 
---- @alias kisoVersion { ["major"]: integer, ["minor"]: integer, ["patch"]: integer, ["gitCommitHash"]: string | nil, ["gitBranch"]: string | nil }
+--- @alias kisoVersion { ["major"]: integer, ["minor"]: integer, ["patch"]: integer, ["gitCommitHash"]: string, ["gitBranch"]: string }
 
 --- Gets the version of KISO this project was built/run from.
 --- @return kisoVersion
@@ -76,7 +76,7 @@ function kiso.getMonotonicTime() end
 --- Set how fast does the callbacks get called per second. KISO will not limit the rate by default, consuming CPU
 --- and resources. It is advised to set a limit to this. This will apply to every callbacks as every callbacks
 --- are handled right before the update callback in the main thread except for a certain callback such as `onError`.
---- Use `0` for disabling the limit.
+--- Use `0` or any negative rate to disable the limit.
 --- @param rate integer Limit of the callbacks rate per second.
 --- @see kiso.getLimitCallbacksRate
 function kiso.setLimitCallbacksRate(rate) end
