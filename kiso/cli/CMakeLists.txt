@@ -12,7 +12,7 @@ FetchContent_Declare(
         bash -c
         "git apply --check '${CMAKE_CURRENT_SOURCE_DIR}/libyaml-no-install.patch' &&
          git apply '${CMAKE_CURRENT_SOURCE_DIR}/libyaml-no-install.patch' ||
-         git apply --reverse --check '${CMAKE_SOURCE_DIR}/libyaml-no-install.patch'"
+         git apply --reverse --check '${CMAKE_CURRENT_SOURCE_DIR}/libyaml-no-install.patch'"
 )
 
 set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
