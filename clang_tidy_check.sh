@@ -11,5 +11,5 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
 BUILD_DIR="${SCRIPT_DIR}/clang-tidy-build"
 
 cmake -S "${SCRIPT_DIR}" -B "${BUILD_DIR}" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-cmake --build "$BUILD_DIR"
+cmake --build "$BUILD_DIR" --target KisoRuntimeEmbed KisoEmbed
 run-clang-tidy -p "${BUILD_DIR}" -j "$(nproc)" "^${SCRIPT_DIR}/kiso/.*"
