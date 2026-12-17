@@ -7,6 +7,7 @@
 #include <string.h>
 #include <limits.h>
 #include <signal.h>
+#include <tgmath.h>
 
 #include "kiso/kaf.h"
 #include "kiso/kiso_magic.h"
@@ -28,6 +29,8 @@
 // I hate Lua stack and I probably messed something up
 // BUT if it works, don't touch it.
 
+static void HandleLuaError(lua_State *state);
+
 static int g_argc = 0;
 static char **g_argv = nullptr;
 
@@ -38,7 +41,7 @@ static int g_exit_code = 0;
 
 static lua_Integer g_limit_callbacks_rate = 0;
 
-static sig_atomic_t g_signal_to_handle = 0;
+static volatile sig_atomic_t g_signal_to_handle = 0;
 
 static void HandleSigIntTerm(int signum) {
     g_signal_to_handle = signum;
@@ -78,11 +81,17 @@ static int LuaKisoGetArgs(lua_State *state) {
 
 static int LuaKisoSleep(lua_State *state) {
     const double seconds = luaL_checknumber(state, 1);
-    struct timespec ts;
-    ts.tv_sec = (time_t)seconds;
-    ts.tv_nsec = (long)((seconds - (double)ts.tv_sec) * 1e9);
-
-    // Genuinely no idea how to handle this if it errors.
+    if (!isfinite(seconds) || seconds < 0) {
+        return luaL_error(state, "sleep expects a finite non-negative number");
+    }
+    const double whole = floor(seconds);
+    if (whole > (double)LLONG_MAX) {
+        return luaL_error(state, "sleep duration is too large");
+    }
+    const struct timespec ts = {
+        .tv_sec = (time_t)whole,
+        .tv_nsec = (long)((seconds - whole) * 1e9)
+    };
     (void)thrd_sleep(&ts, NULL);
     return 0;
 }
@@ -114,17 +123,23 @@ static int LuaKisoExit(lua_State *state) {
     lua_getglobal(state, "kiso");
     if (!lua_istable(state, -1)) {
         lua_settop(state, base_top);
+        g_exit_code = (int)exit_code;
+        g_should_exit = true;
         return 0;
     }
     lua_getfield(state, -1, "callbacks");
     if (!lua_istable(state, -1)) {
         lua_settop(state, base_top);
+        g_exit_code = (int)exit_code;
+        g_should_exit = true;
         return 0;
     }
 
     lua_getfield(state, -1, "onExit");
     if (!lua_istable(state, -1)) {
         lua_settop(state, base_top);
+        g_exit_code = (int)exit_code;
+        g_should_exit = true;
         return 0;
     }
 
@@ -200,6 +215,7 @@ static int LuaKisoGetLibRealPath(lua_State *state) {
         return 1;
     }
 
+    // Cleaned up by Cleanup function so no need.
     char real_path[PATH_MAX];
     FILE *fp = CreateTempSharedLib(real_path, sizeof(real_path));
 
@@ -243,49 +259,52 @@ static int LuaKisoSetCurrentWorkingDirectory(lua_State *state) {
 }
 
 
-void HandleLuaError(lua_State *state) {
+static void HandleLuaError(lua_State *state) {
+    const int base_top = lua_gettop(state);
+
     const char *error_message = lua_tostring(state, -1);
+    if (error_message == nullptr) {
+        error_message = "Unknown Lua error";
+    }
 
     lua_getglobal(state, "kiso");
 
     if (!lua_istable(state, -1)) {
-        lua_pop(state, 1);
-        LuaKisoAbort(state);
-        return;
+        goto error;
     }
 
     lua_getfield(state, -1, "callbacks");
 
     if (!lua_istable(state, -1)) {
-        lua_pop(state, 2);
-        LuaKisoAbort(state);
-        return;
+        goto error;
     }
 
     lua_getfield(state, -1, "onError");
 
     if (!lua_isfunction(state, -1)) {
-        lua_pop(state, 3);
-        LuaKisoAbort(state);
-        return;
+        goto error;
     }
 
     lua_pushstring(state, error_message);
 
     if (lua_pcall(state, 1, 0, 0) != LUA_OK) {
-        lua_pop(state, 1);
-        lua_pushinteger(state, -1);
-        LuaKisoAbort(state);
-        return;
+        goto error;
     }
 
-    lua_pop(state, 3);
+    lua_settop(state, base_top);
+    return;
+
+    error:
+    lua_settop(state, base_top);
+    g_exit_code = -1;
+    g_should_exit = true;
 }
 
-void HandlePossibleExitRequest(lua_State *state) {
+static void HandlePossibleExitRequest(lua_State *state) {
     if (!g_signal_to_handle) {
         return;
     }
+    const sig_atomic_t signum = g_signal_to_handle;
     g_signal_to_handle = 0;
 
     lua_getglobal(state, "kiso");
@@ -311,7 +330,7 @@ void HandlePossibleExitRequest(lua_State *state) {
         return;
     }
 
-    lua_pushinteger(state, g_signal_to_handle);
+    lua_pushinteger(state, signum);
 
     if (lua_pcall(state, 1, 0, 0) != LUA_OK) {
         lua_pop(state, 1);
@@ -323,7 +342,7 @@ void HandlePossibleExitRequest(lua_State *state) {
     lua_pop(state, 3);
 }
 
-void RunUpdate(lua_State* state, double deltaTime, const char *callbackName) {
+static void RunUpdate(lua_State* state, double deltaTime, const char *callbackName) {
     const int base_top = lua_gettop(state);
 
     lua_getglobal(state, "kiso");
@@ -355,6 +374,7 @@ void RunUpdate(lua_State* state, double deltaTime, const char *callbackName) {
             lua_pushnumber(state, deltaTime);
             if (lua_pcall(state, 1, 0, 0) != LUA_OK) {
                 HandleLuaError(state);
+                lua_settop(state, base_top + 3);
             }
         } else {
             lua_pop(state, 1);
@@ -362,18 +382,6 @@ void RunUpdate(lua_State* state, double deltaTime, const char *callbackName) {
         i++;
     }
     lua_settop(state, base_top);
-}
-
-bool ShouldExit() {
-    return g_should_exit;
-}
-
-int GetCurrentExitCode() {
-    return g_exit_code;
-}
-
-double GetLimitCallbacksRate() {
-    return (double)g_limit_callbacks_rate;
 }
 
 static int SetupAppEnvironment(lua_State *state) {
@@ -456,9 +464,11 @@ int RunApplication(mz_zip_archive *kaf, const int argc, char *argv[]) {
     const auto manifest = (KisoManifest*) manifest_data;
 
     if (memcmp(manifest->indent.magic, kiso_magic, 5) != 0) {
+        mz_free(manifest_data);
         return -4;
     }
     if (manifest->indent.version != kKisoVersion1) {
+        mz_free(manifest_data);
         return -4;
     }
 
@@ -484,7 +494,7 @@ int RunApplication(mz_zip_archive *kaf, const int argc, char *argv[]) {
 
     size_t entry_size = 0;
     void *entry_data = mz_zip_reader_extract_file_to_heap(kaf, entry_path, &entry_size, 0);
-    if (manifest_data == nullptr) {
+    if (entry_data == nullptr) {
         return -6;
     }
 
@@ -496,7 +506,11 @@ int RunApplication(mz_zip_archive *kaf, const int argc, char *argv[]) {
         return 1;
     }
 
-    SetupAppEnvironment(state);
+    if (SetupAppEnvironment(state) != 0) {
+        mz_free(entry_data);
+        lua_close(state);
+        return -8;
+    }
 
     if (luaL_loadbuffer(state, entry_data, entry_size, entry_name) != 0) {
         fprintf(stderr, "error: Failed to load built in entry point: %s", lua_tostring(state, -1));
@@ -504,16 +518,18 @@ int RunApplication(mz_zip_archive *kaf, const int argc, char *argv[]) {
         lua_close(state);
         return -7;
     }
-    free(entry_data);
+    mz_free(entry_data);
 
     if (lua_pcall(state, 0, 0, 0) != LUA_OK) {
         HandleLuaError(state);
-        return GetCurrentExitCode();
+        lua_close(state);
+        CleanupTempSharedLibs();
+        return g_exit_code;
     }
 
     double previous_time = GetMonotonicTime();
 
-    while (!ShouldExit()) {
+    while (!g_should_exit) {
         HandlePossibleExitRequest(state);
         if (g_should_exit) {
             break;
@@ -521,7 +537,7 @@ int RunApplication(mz_zip_archive *kaf, const int argc, char *argv[]) {
 
         const double current_time = GetMonotonicTime();
         const double deltaTime = current_time - previous_time;
-        const double limit_update_rate = GetLimitCallbacksRate();
+        const double limit_update_rate = (double)g_limit_callbacks_rate;
 
         if (limit_update_rate <= 0 || deltaTime >= 1.0 / limit_update_rate) {
             previous_time = current_time;
@@ -550,7 +566,7 @@ int RunApplication(mz_zip_archive *kaf, const int argc, char *argv[]) {
         (void)thrd_sleep(&ts, NULL);
     }
 
+    lua_close(state);
     CleanupTempSharedLibs();
-
-    return GetCurrentExitCode();
+    return g_exit_code;
 }
