@@ -526,8 +526,17 @@ int RunApplication(mz_zip_archive *kaf, const int argc, char *argv[]) {
         if (limit_update_rate <= 0 || deltaTime >= 1.0 / limit_update_rate) {
             previous_time = current_time;
             RunUpdate(state, deltaTime, "preUpdate");
+            if (g_should_exit) {
+                 break;
+            }
             RunUpdate(state, deltaTime, "update");
+            if (g_should_exit) {
+                 break;
+            }
             RunUpdate(state, deltaTime, "postUpdate");
+            if (g_should_exit) {
+                 break;
+            }
             continue;
         }
 
