@@ -56,13 +56,13 @@ kiso.callbacks.onError = nil
 --- @alias kisoVersion { ["major"]: integer, ["minor"]: integer, ["patch"]: integer, ["gitCommitHash"]: string, ["gitBranch"]: string }
 
 --- Gets the version of KISO this project was built/run from.
---- @return kisoVersion
+--- @return kisoVersion Version
 function kiso.getVersion() end
 
 --- @alias kisoProgramArgs string[]
 
 --- Gets the program arguments that were passed typically through command lines.
---- @return kisoProgramArgs
+--- @return kisoProgramArgs Arguments
 function kiso.getArgs() end
 
 --- Sleeps and halt the current thread for a specified seconds
@@ -82,7 +82,7 @@ function kiso.getMonotonicTime() end
 function kiso.setLimitCallbacksRate(rate) end
 
 --- Set how fast does the callbacks get called per second.
---- @return integer rate Limit of the callbacks rate per second.
+--- @return integer RateLimit rate Limit of the callbacks rate per second.
 --- @see kiso.setLimitCallbacksRate
 function kiso.getLimitCallbacksRate() end
 
@@ -111,14 +111,14 @@ function kiso.kill(code) end
 --- Much like package.searchpath, resolves a module or file against path templates separated by semicolon but inside KAF.
 --- @param name string The module or file name you are searching for.
 --- @param path_templates string semicolon-separated list of path templates containing ? placeholders
---- @return string buf, string filepath File contents and the resolved archive path
---- @return nil, string err Formatted error message listing all searched paths
+--- @return string Content, string FilePath File contents and the resolved archive path
+--- @return nil, string Error Formatted error message listing all searched paths
 function kiso.searchKaf(name, path_templates) end
 
 --- Loads and returns the content of a file at the specified path inside the current KAF.
 --- Returns nil if the file is empty or an error occurs while loading it.
 --- @param path string Path to the file to read relative to the root of KAF.
---- @return string? Content of the file, or nil if empty or unable to load.
+--- @return string? Content Content of the file, or nil if empty or unable to load.
 function kiso.readKaf(path) end
 
 --- Extracts a native library from the current KAF into a temporary file and returns its real filesystem path.
@@ -127,20 +127,20 @@ function kiso.readKaf(path) end
 ---
 --- Returns nil if the file cannot be found, extracted, or written.
 --- @param path string Content of the native library assumingly retrieved from kiso.readKaf(path).
---- @return string? path Absolute filesystem path to the extracted library.
+--- @return string? Path path Absolute filesystem path to the extracted library.
 function kiso.getLibRealPath(path) end
 
 --- Gets current working directory.
 ---
 --- Returns nil on failure.
---- @return string? path Path to current working directory.
+--- @return string? Path Path to current working directory.
 function kiso.getCurrentWorkingDirectory() end
 
 --- Sets current working directory.
 ---
 --- Returns the path parameter on success and nil on failure.
 --- @param path string Path to set the current working directory to.
---- @return string? path Path to new current working directory.
+--- @return string? Path Path to new current working directory.
 function kiso.setCurrentWorkingDirectory(path) end
 
 --- Defines the search paths used to locate modules within the current KAF.
