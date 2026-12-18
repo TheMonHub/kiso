@@ -199,6 +199,13 @@ static int LuaKisoReadKaf(lua_State *state) {
     return 1;
 }
 
+static int LuaKisoKafExists(lua_State *state) {
+    const char *path = luaL_checkstring(state, 1);
+    const int index = mz_zip_reader_locate_file(g_kaf, path, nullptr, 0);
+    lua_pushboolean(state, index >= 0);
+    return 1;
+}
+
 static int LuaKisoGetLibRealPath(lua_State *state) {
     const char *path = luaL_checkstring(state, 1);
 
@@ -409,6 +416,9 @@ static int SetupAppEnvironment(lua_State *state) {
 
     lua_pushcfunction(state, LuaKisoReadKaf);
     lua_setfield(state, -2, "readKaf");
+
+    lua_pushcfunction(state, LuaKisoKafExists);
+    lua_setfield(state, -2, "kafExists");
 
     lua_pushcfunction(state, LuaKisoExit);
     lua_setfield(state, -2, "exit");

@@ -43,52 +43,58 @@ for _, v in ipairs(extensions) do
     kiso.cpath = kiso.cpath .. ";lib/lib/lua/5.1/?." .. v
 end
 
-function kiso.searchKaf(name, path_templates)
-  local err = ""
-  local modpath = string.gsub(name, "%.", "/")
-  for template in string.gmatch(path_templates, "[^;]+") do
-    local filepath = string.gsub(template, "%?", modpath)
-    local buf = kiso.readKaf(filepath)
-    if buf ~= nil then
-      return buf, filepath
+function kiso.searchKaf(name, path_templates, sep, rep)
+    sep = sep or "."
+    rep = rep or "/"
+    local modpath = name
+    if sep ~= "" then
+        local escaped_sep = string.gsub(sep, "([%^%$%(%)%%%.%[%]%*%+%-%?])", "%%%1")
+        local escaped_rep = string.gsub(rep, "%%", "%%%%")
+        modpath = string.gsub(name, escaped_sep, escaped_rep)
     end
-    err = err .. "\n\tno file '" .. filepath .. "' in KAF"
-  end
-  return nil, err
+    local escaped_modpath = string.gsub(modpath, "%%", "%%%%")
+    local err = {}
+    for template in string.gmatch(path_templates, "[^;]+") do
+        local filepath = string.gsub(template, "%?", escaped_modpath)
+        if kiso.kafExists(filepath) then
+            return filepath
+        end
+        err[#err + 1] = "\n\tno file '" .. filepath .. "' in KAF"
+    end
+    return nil, table.concat(err)
 end
 
 local function kafLuaLoader(name)
-  local buf, filepath = kiso.searchKaf(name, kiso.path)
-  if not buf then
-    return filepath
-  end
-  local chunk, err = loadstring(buf, "@" .. filepath)
-  if not chunk then
-    error("error loading module '" .. name .. "' from KAF '" .. filepath .. "':\n\t" .. err, 2)
-  end
-  return chunk, filepath
+    local filepath, err = kiso.searchKaf(name, kiso.path)
+    if not filepath then
+        return err
+    end
+    local buf = kiso.readKaf(filepath)
+    if not buf then
+        return "\n\tunable to read '" .. filepath .. "' from KAF"
+    end
+    local chunk, loadErr = loadstring(buf, "@" .. filepath)
+    if not chunk then
+        error("error loading module '" .. name .. "' from KAF '" .. filepath .. "':\n\t" .. loadErr, 2)
+    end
+    return chunk, filepath
 end
 
+
 local function kafNativeLoader(name)
-    local pathExist, path = kiso.searchKaf(name, kiso.cpath)
-    if not pathExist then
-        return path
+    local filepath, err = kiso.searchKaf(name, kiso.cpath)
+    if not filepath then
+        return err
     end
-
-    local realPath = kiso.getLibRealPath(path)
+    local realPath = kiso.getLibRealPath(filepath)
     if not realPath then
-        return "\n\tunable to extract native library '" .. path .. "'"
+        return "\n\tunable to extract native library '" .. filepath .. "'"
     end
-
-    local loader, loadErr = package.loadlib(
-        realPath,
-        "luaopen_" .. name:gsub("%.", "_")
-    )
-
+    local symbolName = "luaopen_" .. name:gsub("^.*%-", ""):gsub("%.", "_")
+    local loader, loadErr = package.loadlib(realPath, symbolName)
     if not loader then
-        return "\n\tunable to load '" .. path .. "': " .. tostring(loadErr)
+        return "\n\tunable to load '" .. filepath .. "': " .. tostring(loadErr)
     end
-
     return loader, realPath
 end
 

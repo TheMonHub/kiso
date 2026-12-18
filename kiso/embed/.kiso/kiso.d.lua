@@ -108,18 +108,25 @@ function kiso.abort(code) end
 --- @see kiso.abort
 function kiso.kill(code) end
 
---- Much like package.searchpath, resolves a module or file against path templates separated by semicolon but inside KAF.
---- @param name string The module or file name you are searching for.
---- @param path_templates string semicolon-separated list of path templates containing ? placeholders
---- @return string Content, string FilePath File contents and the resolved archive path
---- @return nil, string Error Formatted error message listing all searched paths
-function kiso.searchKaf(name, path_templates) end
+---Searches a semicolon-separated list of path templates inside the KAF archive.
+---@param name string Module name (e.g., `"foo.bar"`).
+---@param path_templates string Semicolon-separated templates with `?` placeholders.
+---@param sep? string Separator character in `name` to replace (defaults to `"."`).
+---@param rep? string Replacement string for `sep` (defaults to `"/"`).
+---@return string? filepath The resolved KAF path if found, or `nil`.
+---@return string? err Formatted error list of attempted paths if not found.
+function kiso.searchKaf(name, path_templates, sep, rep) end
 
 --- Loads and returns the content of a file at the specified path inside the current KAF.
 --- Returns nil if the file is empty or an error occurs while loading it.
 --- @param path string Path to the file to read relative to the root of KAF.
 --- @return string? Content Content of the file, or nil if empty or unable to load.
 function kiso.readKaf(path) end
+
+--- Check if path exists inside KAF.
+--- @param path string Path to the file to check relative to the root of KAF.
+--- @return boolean isExists Whether the file exists or not.
+function kiso.kafExists(path) end
 
 --- Extracts a native library from the current KAF into a temporary file and returns its real filesystem path.
 ---
