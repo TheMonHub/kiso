@@ -7,7 +7,7 @@
 
 set -euo pipefail
 
-if [[ $EUID -ne 0 && -z "$TERMUX_VERSION" ]]; then
+if [[ $EUID -ne 0 && -z "${TERMUX_VERSION:-}" ]]; then
     SUDO="sudo"
 else
     SUDO=""
