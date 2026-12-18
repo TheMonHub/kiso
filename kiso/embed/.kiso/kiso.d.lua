@@ -126,7 +126,7 @@ function kiso.readKaf(path) end
 --- This is useful when loading native libraries, as native library loaders generally require a filesystem path.
 ---
 --- Returns nil if the file cannot be found, extracted, or written.
---- @param path string Content of the native library assumingly retrieved from kiso.readKaf(path).
+--- @param path string Path to the native library inside the KAF.
 --- @return string? Path path Absolute filesystem path to the extracted library.
 function kiso.getLibRealPath(path) end
 

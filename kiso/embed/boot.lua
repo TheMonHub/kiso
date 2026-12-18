@@ -70,14 +70,14 @@ local function kafLuaLoader(name)
 end
 
 local function kafNativeLoader(name)
-    local kafPath, err = kiso.searchKaf(name, kiso.cpath)
-    if not kafPath then
-        return err
+    local pathExist, path = kiso.searchKaf(name, kiso.cpath)
+    if not pathExist then
+        return path
     end
 
-    local realPath = kiso.getLibRealPath(err)
+    local realPath = kiso.getLibRealPath(path)
     if not realPath then
-        return "\n\tunable to extract native library '" .. err .. "'"
+        return "\n\tunable to extract native library '" .. path .. "'"
     end
 
     local loader, loadErr = package.loadlib(
@@ -86,7 +86,7 @@ local function kafNativeLoader(name)
     )
 
     if not loader then
-        return "\n\tunable to load '" .. err .. "': " .. tostring(loadErr)
+        return "\n\tunable to load '" .. path .. "': " .. tostring(loadErr)
     end
 
     return loader, realPath
