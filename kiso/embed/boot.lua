@@ -43,7 +43,7 @@ for _, v in ipairs(extensions) do
     kiso.cpath = kiso.cpath .. ";lib/lib/lua/5.1/?." .. v
 end
 
-local function searchKaf(name, path_templates)
+function kiso.searchKaf(name, path_templates)
   local err = ""
   local modpath = string.gsub(name, "%.", "/")
   for template in string.gmatch(path_templates, "[^;]+") do
@@ -58,7 +58,7 @@ local function searchKaf(name, path_templates)
 end
 
 local function kafLuaLoader(name)
-  local buf, filepath = searchKaf(name, kiso.path)
+  local buf, filepath = kiso.searchKaf(name, kiso.path)
   if not buf then
     return filepath
   end
@@ -70,7 +70,7 @@ local function kafLuaLoader(name)
 end
 
 local function kafNativeLoader(name)
-    local kafPath, err = searchKaf(name, kiso.cpath)
+    local kafPath, err = kiso.searchKaf(name, kiso.cpath)
     if not kafPath then
         return err
     end

@@ -108,6 +108,13 @@ function kiso.abort(code) end
 --- @see kiso.abort
 function kiso.kill(code) end
 
+--- Much like package.searchpath, resolves a module or file against path templates separated by semicolon but inside KAF.
+--- @param name string The module or file name you are searching for.
+--- @param path_templates string semicolon-separated list of path templates containing ? placeholders
+--- @return string buf, string filepath File contents and the resolved archive path
+--- @return nil, string err Formatted error message listing all searched paths
+function kiso.searchKaf(name, path_templates) end
+
 --- Loads and returns the content of a file at the specified path inside the current KAF.
 --- Returns nil if the file is empty or an error occurs while loading it.
 --- @param path string Path to the file to read relative to the root of KAF.
