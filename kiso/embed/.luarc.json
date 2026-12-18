@@ -5,6 +5,7 @@
     "enableLuaJITExtensions": true
   },
   "workspace.library": [
-    "./.kiso"
+    "./.kiso",
+    "./lua_modules/share/lua/5.1/"
   ]
 }
