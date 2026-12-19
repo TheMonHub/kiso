@@ -317,7 +317,8 @@ static void HandlePossibleExitRequest(lua_State *state) {
     lua_getglobal(state, "kiso");
     if (!lua_istable(state, -1)) {
         lua_pop(state, 1);
-        LuaKisoAbort(state);
+        g_exit_code = 128 + signum;
+        g_should_exit = true;
         return;
     }
 
@@ -325,7 +326,8 @@ static void HandlePossibleExitRequest(lua_State *state) {
 
     if (!lua_istable(state, -1)) {
         lua_pop(state, 2);
-        LuaKisoAbort(state);
+        g_exit_code = 128 + signum;
+        g_should_exit = true;
         return;
     }
 
@@ -333,7 +335,8 @@ static void HandlePossibleExitRequest(lua_State *state) {
 
     if (!lua_isfunction(state, -1)) {
         lua_pop(state, 3);
-        LuaKisoAbort(state);
+        g_exit_code = 128 + signum;
+        g_should_exit = true;
         return;
     }
 
@@ -341,8 +344,8 @@ static void HandlePossibleExitRequest(lua_State *state) {
 
     if (lua_pcall(state, 1, 0, 0) != LUA_OK) {
         lua_pop(state, 1);
-        lua_pushinteger(state, -1);
-        LuaKisoAbort(state);
+        g_exit_code = 128 + signum;
+        g_should_exit = true;
         return;
     }
 

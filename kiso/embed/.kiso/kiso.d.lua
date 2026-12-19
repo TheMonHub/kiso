@@ -40,7 +40,8 @@ kiso.callbacks.onExit = {}
 
 --- This function runs after the program being requested to exit.
 --- The most typical way to use it is to run `kiso.exit(code)` if nothing is stopping the exit request.
---- If this is not defined then the program will automatically exit upon a request.
+--- If this is not defined then the program will automatically exit upon a request as for the default callback provided
+--- by KISO. But if this is set to nil, the program will abort.
 --- @type fun(requestType: kisoExitRequestTypeEnum)
 kiso.callbacks.onExitRequest = nil
 
