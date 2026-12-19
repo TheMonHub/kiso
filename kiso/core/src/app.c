@@ -534,6 +534,9 @@ int RunApplication(mz_zip_archive *kaf, const int argc, char *argv[]) {
         return g_exit_code;
     }
 
+    signal(SIGINT, HandleSigIntTerm);
+    signal(SIGTERM, HandleSigIntTerm);
+
     double previous_time = GetMonotonicTime();
 
     while (!g_should_exit) {
