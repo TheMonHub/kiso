@@ -11,6 +11,8 @@
 
 #include "kiso/osal.h"
 
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #ifndef __GLIBC__
@@ -64,7 +66,7 @@ FILE *CreateTempSharedLib(char *out_path, size_t path_size) {
         FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
         nullptr,
         CREATE_NEW,
-        FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE,
+        FILE_ATTRIBUTE_TEMPORARY,
         nullptr
     );
 
@@ -75,16 +77,19 @@ FILE *CreateTempSharedLib(char *out_path, size_t path_size) {
     const int fd = _open_osfhandle((intptr_t)hFile, _O_BINARY | _O_RDWR);
     if (fd == -1) {
         CloseHandle(hFile);
+        remove(out_path);
         return nullptr;
     }
     FILE *fp = _fdopen(fd, "w+b");
     if (!fp) {
         _close(fd);
+        remove(out_path);
         return nullptr;
     }
 
     if (TrackTempLib(fp, out_path)) {
         fclose(fp);
+        remove(out_path);
         return nullptr;
     }
 
@@ -107,34 +112,32 @@ FILE *CreateTempSharedLib(char *out_path, size_t path_size) {
 
     if (fchmod(fd, S_IRWXU) == -1) {
         close(fd);
-        unlink(out_path);
+        remove(out_path);
         return nullptr;
     }
 
     FILE *fp = fdopen(fd, "w+b");
     if (!fp) {
         close(fd);
-        unlink(out_path);
+        remove(out_path);
         return nullptr;
     }
 
     if (TrackTempLib(fp, out_path)) {
         fclose(fp);
-        unlink(out_path);
+        remove(out_path);
         return nullptr;
     }
     return fp;
 #endif
 }
 
-void CleanupTempSharedLibs() {
+void CleanupTempSharedLibs(void) {
     for (size_t i = 0; i < g_temp_lib_count; i++) {
         fclose(g_temp_lib_files[i].file);
-#ifndef _WIN32
-        if (unlink(g_temp_lib_files[i].path) == -1) {
-            perror("unlink");
+        if (remove(g_temp_lib_files[i].path) != 0) {
+            perror("remove");
         }
-#endif
         free(g_temp_lib_files[i].path);
     }
 
