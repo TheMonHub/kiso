@@ -131,7 +131,9 @@ void CleanupTempSharedLibs() {
     for (size_t i = 0; i < g_temp_lib_count; i++) {
         fclose(g_temp_lib_files[i].file);
 #ifndef _WIN32
-        unlink(g_temp_lib_files[i].path);
+        if (unlink(g_temp_lib_files[i].path) == -1) {
+            perror("unlink");
+        }
 #endif
         free(g_temp_lib_files[i].path);
     }
