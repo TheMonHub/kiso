@@ -369,24 +369,21 @@ static void RunUpdate(lua_State* state, double deltaTime, const char *callbackNa
         return;
     }
 
-    int i = 1;
+    const int callbacks_idx = lua_gettop(state);
 
-    while (true) {
-        lua_rawgeti(state, -1, i);
-        if (lua_isnil(state, -1)) {
-            lua_pop(state, 1);
-            break;
-        }
+    lua_pushnil(state);
+    while (lua_next(state, callbacks_idx) != 0) {
         if (lua_isfunction(state, -1)) {
+            lua_pushvalue(state, -2);
+            lua_insert(state, -2);
+
             lua_pushnumber(state, deltaTime);
             if (lua_pcall(state, 1, 0, 0) != LUA_OK) {
                 HandleLuaError(state);
-                lua_settop(state, base_top + 3);
+                lua_settop(state, callbacks_idx + 2);
             }
-        } else {
-            lua_pop(state, 1);
         }
-        i++;
+        lua_pop(state, 1);
     }
     lua_settop(state, base_top);
 }

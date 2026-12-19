@@ -11,6 +11,8 @@ kiso = {}
 --- You can also use `table.remove(list, pos)` to unregister a function or clear the table to clear all the registered
 --- callbacks. For a callback that only accept one function, you can override the variable itself to define what it
 --- should do.
+---
+--- The callbacks are looped through in the similar way as pairs() except for onExit.
 --- @class kisoCallbacks
 kiso.callbacks = {}
 
@@ -24,14 +26,10 @@ kiso.callbacks.update = {}
 
 --- @type fun(deltaTime: number)[]
 --- The same as update callback but runs before it.
----
---- It is advised to insert to the end to prevent the items from shifting and breaking the other libraries and modules.
 kiso.callbacks.preUpdate = {}
 
 --- @type fun(deltaTime: number)[]
 --- The same as update callback but runs after it.
----
---- It is advised to insert to the end to prevent the items from shifting and breaking the other libraries and modules.
 kiso.callbacks.postUpdate = {}
 
 --- @type fun(code: integer)[]
