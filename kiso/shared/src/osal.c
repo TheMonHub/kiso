@@ -29,21 +29,20 @@ static size_t g_temp_lib_capacity = 0;
 static int TrackTempLib(FILE *file, const char *path) {
     if (g_temp_lib_count == g_temp_lib_capacity) {
         const size_t new_capacity = g_temp_lib_capacity ? g_temp_lib_capacity * 2 : 4;
-
         TempFile *new_files = realloc(g_temp_lib_files, new_capacity * sizeof(TempFile));
-
         if (!new_files) {
             return 1;
         }
-
         g_temp_lib_files = new_files;
         g_temp_lib_capacity = new_capacity;
     }
-
     char *path_copy = strdup(path);
-
-    g_temp_lib_files[g_temp_lib_count++].path = path_copy;
-    g_temp_lib_files[g_temp_lib_count++].file = file;
+    if (!path_copy) {
+        return 1;
+    }
+    g_temp_lib_files[g_temp_lib_count].path = path_copy;
+    g_temp_lib_files[g_temp_lib_count].file = file;
+    g_temp_lib_count++;
     return 0;
 }
 
