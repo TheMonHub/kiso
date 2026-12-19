@@ -28,7 +28,7 @@ int RunPackHook(const char *project_dir, const char *pack_hook_path) {
 
     luaL_openlibs(state);
 
-    if (luaL_dofile(state, pack_hook_path) != LUA_OK) {
+    if (luaL_dofile(state, "hook.lua") != LUA_OK) {
         const char *err = lua_tostring(state, -1);
         fprintf(stderr, "Lua error: %s\n", err ? err : "unknown error");
         lua_pop(state, 1);
