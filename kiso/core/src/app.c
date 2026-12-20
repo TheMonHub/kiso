@@ -38,6 +38,7 @@ static mz_zip_archive *g_kaf = nullptr;
 
 static bool g_should_exit = false;
 static int g_exit_code = 0;
+static bool g_should_cleanup = true;
 
 static lua_Integer g_limit_callbacks_rate = 0;
 
@@ -118,53 +119,9 @@ static int LuaKisoExit(lua_State *state) {
         return luaL_error(state, "Exit code must not be outside the range of %d to %d", INT_MIN, INT_MAX);
     }
 
-    const int base_top = lua_gettop(state);
-
-    lua_getglobal(state, "kiso");
-    if (!lua_istable(state, -1)) {
-        lua_settop(state, base_top);
-        g_exit_code = (int)exit_code;
-        g_should_exit = true;
-        return 0;
-    }
-    lua_getfield(state, -1, "callbacks");
-    if (!lua_istable(state, -1)) {
-        lua_settop(state, base_top);
-        g_exit_code = (int)exit_code;
-        g_should_exit = true;
-        return 0;
-    }
-
-    lua_getfield(state, -1, "onExit");
-    if (!lua_istable(state, -1)) {
-        lua_settop(state, base_top);
-        g_exit_code = (int)exit_code;
-        g_should_exit = true;
-        return 0;
-    }
-
-    const size_t count = lua_objlen(state, -1);
-
-    for (size_t i = count; i > 0; i--) {
-        const int loop_top = lua_gettop(state);
-        // NOLINTNEXTLINE(bugprone-narrowing-conversions)
-        lua_rawgeti(state, -1, (lua_Integer)i);
-
-        if (lua_isfunction(state, -1)) {
-            lua_pushinteger(state, exit_code);
-
-            if (lua_pcall(state, 1, 0, 0) != LUA_OK) {
-                HandleLuaError(state);
-                lua_settop(state, base_top);
-                return 0;
-            }
-        } else {
-            lua_settop(state, loop_top);
-        }
-    }
-    lua_settop(state, base_top);
     g_exit_code = (int)exit_code;
     g_should_exit = true;
+    g_should_cleanup = true;
     return 0;
 }
 
@@ -175,6 +132,7 @@ static int LuaKisoAbort(lua_State *state) {
     }
     g_exit_code = (int)exit_code;
     g_should_exit = true;
+    g_should_cleanup = false;
     return 0;
 }
 
@@ -185,6 +143,48 @@ static int LuaKisoKill(lua_State *state) {
     }
     _Exit((int)exit_code);
 }
+
+static void CleanupApplication(lua_State *state, int exit_code) {
+    const int base_top = lua_gettop(state);
+
+    lua_getglobal(state, "kiso");
+    if (!lua_istable(state, -1)) {
+        lua_settop(state, base_top);
+        return;
+    }
+
+    lua_getfield(state, -1, "callbacks");
+    if (!lua_istable(state, -1)) {
+        lua_settop(state, base_top);
+        return;
+    }
+
+    lua_getfield(state, -1, "onExit");
+    if (!lua_istable(state, -1)) {
+        lua_settop(state, base_top);
+        return;
+    }
+
+    const int loop_top = lua_gettop(state);
+    const size_t count = lua_objlen(state, -1);
+
+    for (size_t i = count; i > 0; i--) {
+        lua_rawgeti(state, -1, (lua_Integer)i);
+
+        if (lua_isfunction(state, -1)) {
+            lua_pushinteger(state, exit_code);
+
+            if (lua_pcall(state, 1, 0, 0) != LUA_OK) {
+                const char *err = lua_tostring(state, -1);
+                fprintf(stderr, "Exit callback error: %s\n", err ? err : "non-string error");
+            }
+        }
+        lua_settop(state, loop_top);
+    }
+
+    lua_settop(state, base_top);
+}
+
 
 static int LuaKisoReadKaf(lua_State *state) {
     const char *path = luaL_checkstring(state, 1);
@@ -579,6 +579,9 @@ int RunApplication(mz_zip_archive *kaf, const int argc, char *argv[]) {
         (void)thrd_sleep(&ts, NULL);
     }
 
+    if (g_should_cleanup) {
+        CleanupApplication(state, g_exit_code);
+    }
     lua_close(state);
     CleanupTempSharedLibs();
     return g_exit_code;

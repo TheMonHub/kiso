@@ -33,8 +33,9 @@ kiso.callbacks.preUpdate = {}
 kiso.callbacks.postUpdate = {}
 
 --- @type fun(code: integer)[]
---- Every function in this table gets called from the last to first order when `kiso.exit(code)` is called.
---- The function can accept an argument being the exit code of the program.
+--- Every function in this table gets called from the last to first order after the application is exiting.
+--- The function can accept an argument being the exit code of the program. Every callbacks are guaranteed be executed
+--- even if one of the callback errored. Error inside this callback are not handled.
 --- @see kiso.exit
 kiso.callbacks.onExit = {}
 
