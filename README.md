@@ -48,4 +48,4 @@ License
 
 KISO is distributed under Apache License, Version 2.0. An open-source,
 permissive license. You can get its information at
-www.apache.org/license/LICENSE-2.0 or in this repository.
+www.apache.org/licenses/LICENSE-2.0 or in this repository.
